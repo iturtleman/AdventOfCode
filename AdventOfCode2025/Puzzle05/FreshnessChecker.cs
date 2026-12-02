@@ -1,4 +1,4 @@
-﻿namespace AdventOfCode2025;
+﻿namespace AdventOfCode2026;
 
 using System;
 using System.Collections.Generic;
@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
-using AdventOfCode2025.Helpers;
+using AdventOfCode.Helpers;
 using static System.Net.Mime.MediaTypeNames;
 
 public class FreshnessChecker

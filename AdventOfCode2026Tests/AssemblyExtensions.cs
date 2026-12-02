@@ -1,9 +1,9 @@
-﻿using System.Diagnostics;
+﻿namespace AdventOfCode2026.Tests;
+
+using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 using Newtonsoft.Json;
-
-namespace AdventOfCode2025.Tests;
 
 public static class AssemblyExtensions
 {

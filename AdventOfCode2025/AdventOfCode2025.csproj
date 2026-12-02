@@ -17,5 +17,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Data/**/*" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Helpers\Helpers.csproj" />
+  </ItemGroup>
 
 </Project>

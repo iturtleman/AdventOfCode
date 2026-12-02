@@ -27,10 +27,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\src\AdventOfCode2025.csproj" />
     <ProjectReference Include="..\UI\UI.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../**/Data/**/*" />
+    <EmbeddedResource Include="../**2026/Data/**/*" />
   </ItemGroup>
 </Project>

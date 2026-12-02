@@ -1,6 +1,7 @@
-﻿using System.Numerics;
+﻿namespace AdventOfCode.Helpers;
 
-namespace AdventOfCode2025;
+using System.Numerics;
+
 
 public static class MathExtensions
 {

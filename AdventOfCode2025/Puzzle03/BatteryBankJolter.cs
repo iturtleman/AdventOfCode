@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using static System.Net.Mime.MediaTypeNames;
 
-namespace AdventOfCode2025;
+namespace AdventOfCode2026;
 
 public class BatteryBankJolter
 {

@@ -1,10 +1,10 @@
-namespace AdventOfCode2025.Tests.Puzzles;
+namespace AdventOfCode2026.Tests.Puzzles;
 
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using AdventOfCode2025.Helpers;
+using AdventOfCode.Helpers;
 using UI.Components.Layout;
 using UI.Components.Pages;
 

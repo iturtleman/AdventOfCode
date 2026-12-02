@@ -1,7 +1,7 @@
-﻿using System.Diagnostics;
-using System.Numerics;
+﻿namespace AdventOfCode.Helpers;
 
-namespace AdventOfCode2025;
+using System.Diagnostics;
+using System.Numerics;
 
 [DebuggerDisplay("({X},{Y}, {Z})")]
 public record struct Position<T>(T X, T Y, T Z = default)

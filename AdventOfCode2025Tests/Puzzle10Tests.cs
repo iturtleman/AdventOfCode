@@ -1,4 +1,4 @@
-namespace AdventOfCode2025.Tests.Puzzles;
+namespace AdventOfCode2026.Tests.Puzzles;
 
 using System.Diagnostics;
 using System.Text;

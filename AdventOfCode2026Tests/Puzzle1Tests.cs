@@ -1,4 +1,5 @@
-namespace AdventOfCode2025.Tests.Puzzles;
+namespace AdventOfCode2026.Tests.Puzzles;
+
 using System.Text;
 using Newtonsoft.Json;
 using UI.Components.Layout;
@@ -8,27 +9,23 @@ using UI.Components.Pages;
 public class Puzzle1Tests
 {
     [TestMethod]
-    [DataRow("puzzle01_1Exampleinput", 11)]
+    [DataRow("puzzle01_1Exampleinput", 186276, 76, 57, 43)]
     [DataRow("puzzle01input", 936063)]
-    public async Task TestCalibration_1(string input, int expected)
+    public async Task TestFindStuff_1(string input, int expected, int[] individualVals)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
         using var streamReader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
 
         var inputStr = (await streamReader.ReadToEndAsync());
 
-        var p = new Puzzle
-        {
-            Input = inputStr,
-        };
+        var groups = input.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(long.Parse)
+            .GroupBy(a => a)
+            .OrderByDescending(a => a.Count())
+            .ToDictionary(grp => grp.Key, grp => grp.Count());
 
-        var summy = new Puzzle01().OnClickPart1(p).ToList();
-
-        Assert.AreEqual(expected, p.Result1, JsonConvert.SerializeObject(new
-        {
-            p.DebugInfo1,
-            summy,
-        }));
+        CollectionAssert.AreEqual(individualVals, groups.Values.Take(3).ToArray());
+        Assert.AreEqual(expected, groups.Values.Take(3).Aggregate((a, b) => a * b));
     }
 
     [TestMethod]
@@ -38,19 +35,15 @@ public class Puzzle1Tests
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
         using var streamReader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+
         var inputStr = (await streamReader.ReadToEndAsync());
 
-        var p = new Puzzle
-        {
-            Input = inputStr,
-        };
+        var groups = input.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(long.Parse)
+            .GroupBy(a => a)
+            .OrderByDescending(a => a.Count())
+            .ToDictionary(grp => grp.Key, grp => grp.Count());
 
-        var simliarityScore = new Puzzle01().OnClickPart2(p).ToList();
-
-        Assert.AreEqual(expected, p.Result2, JsonConvert.SerializeObject(new
-        {
-            p.DebugInfo2,
-            simliarityScore,
-        }));
+        Assert.AreEqual(expected, groups.Values.Take(3).Aggregate((a, b) => a * b));
     }
 }

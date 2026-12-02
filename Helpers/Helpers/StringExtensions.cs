@@ -1,8 +1,9 @@
-﻿using System.Numerics;
+﻿namespace AdventOfCode.Helpers;
+
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 
-namespace AdventOfCode2025;
 
 public static class StringExtensions
 {

@@ -1,9 +1,9 @@
 ﻿
 using System.IO;
 using System.Linq;
-using AdventOfCode2025.Helpers;
+using AdventOfCode.Helpers;
 
-namespace AdventOfCode2025;
+namespace AdventOfCode2026;
 
 public class IdRangeCheckerChecker
 {

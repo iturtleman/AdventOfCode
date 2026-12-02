@@ -1,4 +1,4 @@
-﻿namespace AdventOfCode2025.Helpers;
+﻿namespace AdventOfCode.Helpers;
 
 using System.Collections;
 using System.Diagnostics;

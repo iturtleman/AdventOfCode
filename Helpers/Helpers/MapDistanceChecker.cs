@@ -1,4 +1,4 @@
-﻿namespace AdventOfCode2025.Helpers;
+﻿namespace AdventOfCode.Helpers;
 
 public class MapDistanceChecker
 {

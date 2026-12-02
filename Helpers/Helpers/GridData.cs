@@ -1,7 +1,7 @@
-﻿using System.Diagnostics;
-using System.Numerics;
+﻿namespace AdventOfCode.Helpers;
 
-namespace AdventOfCode2025;
+using System.Diagnostics;
+using System.Numerics;
 
 [DebuggerDisplay("({Position.X},{Position.Y}) {Value?.ToString()}")]
 public record GridData<TPos, T>
