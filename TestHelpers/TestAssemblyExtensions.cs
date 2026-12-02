@@ -3,9 +3,9 @@ using System.Reflection;
 using System.Text;
 using Newtonsoft.Json;
 
-namespace AdventOfCode2025.Tests;
+namespace AdventOfCode.TestHelpers;
 
-public static class AssemblyExtensions
+public static class TestAssemblyExtensions
 {
     /// <summary>
     /// returns a JObject from an embeddd file

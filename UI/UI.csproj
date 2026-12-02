@@ -11,5 +11,6 @@
     <ProjectReference Include="../**/*.csproj" />
     <ProjectReference Remove ="../**/UI.csproj" />
     <ProjectReference Remove ="../**/*Tests.csproj" />
+    <ProjectReference Remove ="../**/TestHelpers.csproj" />
   </ItemGroup>
 </Project>

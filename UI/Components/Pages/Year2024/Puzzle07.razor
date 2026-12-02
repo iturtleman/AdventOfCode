@@ -36,7 +36,7 @@
             <div>
                 @if (StepsPart2Visible)
                 {
-                    @if (DebugInfo2 is not null)
+                    @if (DebugInfo2 is not null && GuardedRoom is not null)
                     {
                         var str = new Grid<char>(GuardedRoom.Grid.Select(a => a with
                             {
@@ -80,6 +80,7 @@
 
 @code
 {
+
     public IEnumerable<string> Steps1 { get; private set; } = null!;
     public Step1Context? Part1Context { get; private set; } = null!;
     public IList<Step2Context> Steps2 { get; private set; } = null!;
@@ -135,18 +136,22 @@
             p.Result2 = p.Result2Str = $"Running w/o debug for {Part1Context!.VisitedCount}";
 
             Steps2 = new List<Step2Context>();
-            var part2Res = GuardedRoom.Part2(Part1Context!);
 
-            foreach (var parallelstep in part2Res.Steps.Value)
+            if (GuardedRoom is not null)
             {
-                Steps2.Add(parallelstep);
-                yield return 1;
-            }
+                var part2Res = GuardedRoom.Part2(Part1Context!);
 
-            p.Result2 = part2Res.PossiblePositionsToBlock.Count;
-            DebugInfo2 = part2Res.PossiblePositionsToBlock;
-            p.Result2Str = $"BlockSpots: {p.Result2}";
-            yield return p.Result2Str;
+                foreach (var parallelstep in part2Res.Steps.Value)
+                {
+                    Steps2.Add(parallelstep);
+                    yield return 1;
+                }
+
+                p.Result2 = part2Res.PossiblePositionsToBlock.Count;
+                DebugInfo2 = part2Res.PossiblePositionsToBlock;
+                p.Result2Str = $"BlockSpots: {p.Result2}";
+                yield return p.Result2Str;
+            }
         }
     }
 

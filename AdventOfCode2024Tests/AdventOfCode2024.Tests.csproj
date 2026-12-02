@@ -28,8 +28,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\UI\UI.csproj" />
+    <ProjectReference Include="..\TestHelpers\TestHelpers.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="../AdventOfCode2024/Data/**/*" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="AdventOfCode.TestHelpers" />
   </ItemGroup>
 </Project>

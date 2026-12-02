@@ -36,7 +36,7 @@
             <div>
                 @if (StepsPart2Visible)
                 {
-                    @if (DebugInfo2 is not null)
+                    @if (DebugInfo2 is not null && GuardedRoom is not null)
                     {
                         var str = new Grid<char>(GuardedRoom.Grid.Select(a => a with
                             {
