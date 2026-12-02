@@ -1,0 +1,93 @@
+﻿@page "/2025/puzzle-9"
+@using AdventOfCode2025
+@using System.Text.Json
+@using UI.Components.Layout
+
+<Puzzle Year="2025" Title="Puzzle 9"
+InputFilePattern="puzzle09"
+OnClickcPart1="OnClickPart1"
+OnClickcPart2="OnClickPart2"
+DelayTime="@TimeSpan.FromSeconds(.001)"
+MaxRunTime="@TimeSpan.FromMinutes(10)"
+StepsToRunAtATime = "100000"
+TypeHandlers="@TypeHandlers">
+    <div>
+    </div>
+</Puzzle>
+
+@code
+{
+    public Dictionary<Type, Func<Puzzle, object, object>> TypeHandlers { get; set; } = new()
+    {
+
+    };
+
+    public IEnumerable<object?> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var beamer = new Puzzle9er(p.Input);
+
+            var max = new Rectangle
+            {
+                Start=default,
+                End=default,
+            };
+
+            var res = beamer
+                .FindPossibleRectangles()
+                .OrderByDescending(a=>a.Area)
+                .First();
+            p.Result1 = res.Area;
+            yield return p.Result1Str = JsonSerializer.Serialize(res);
+        }
+    }
+
+    public IEnumerable<object> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        { 
+            var beamer = new Puzzle9er(p.Input);
+
+            var max = new Rectangle
+            {
+                Start=default,
+                End=default,
+            };
+
+            var res = beamer
+                .FindPossibleRectangles(rect => {
+                    return beamer.RectangleInPolygon(rect);
+                })
+                .OrderByDescending(a=>a.Area)
+                .First();
+            p.Result2 = res.Area;
+            yield return p.Result2Str = JsonSerializer.Serialize(res);
+        }
+    }
+
+    public void ToggleStepsPart1()
+    {
+        StepsPart1Visible = !StepsPart1Visible;
+        StateHasChanged();
+
+    }
+    public bool StepsPart1Visible { get; set; }
+
+    public void ToggleStepsPart2()
+    {
+        StepsPart2Visible = !StepsPart2Visible;
+        StateHasChanged();
+
+    }
+    public bool StepsPart2Visible { get; set; }
+
+
+    public void ToggleShowFailures()
+    {
+        ShowFailures = !ShowFailures;
+        StateHasChanged();
+
+    }
+    public bool ShowFailures { get; set; }
+}

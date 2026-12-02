@@ -1,0 +1,177 @@
+﻿@page "/2025/puzzle-4"
+@using AdventOfCode2025
+@using System.Text.Json
+@using UI.Components.Layout
+
+<Puzzle Year="2025" Title="Puzzle 4"
+        InputFilePattern="puzzle04"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2">
+    <div>
+        <div class="collapsibleContent" style="max-height:50em;max-width:75%;overflow:auto">
+            <button type="button" class="collapsible" @onclick="ToggleBoardVisible">ShowBoard</button>
+            <div style="margin:1em;display:inline-flex;">
+                @if (BoardVisible)
+                {
+                    <code class="autoWrappingCode">@InContextNodes1</code>
+                }
+                @if (BoardVisible)
+                {
+                    <code class="autoWrappingCode">@InContextNodes2</code>
+                }
+            </div>
+        </div>
+        @if (Steps1 is not null)
+        {
+            <div>
+                @if (WordSearch1 is not null)
+                {
+                    <div class="collapsibleContent" style="max-height:25em;overflow:auto">
+                        @if (XmasSVisible)
+                        {
+                            <button type="button" class="collapsible active" @onclick="ToggleXmasS">Collapse ShowXmasS 1</button>
+                            @foreach (var step in WordSearch1.XmasS)
+                            {
+                                <XmasGridContext Ctx="@step" />
+                            }
+                        }
+                        else
+                        {
+                            <button type="button" class="collapsible" @onclick="ToggleXmasS">ShowXmasS 1</button>
+                        }
+                    </div>
+                }
+                @if (StepsPart1Visible)
+                {
+                    <div class="collapsibleContent" style="max-height:25em;overflow:scroll">
+                        <button type="button" class="collapsible active" @onclick="ToggleStepsPart1">Steps Part 1:</button>
+                        @foreach (var step in Steps1)
+                        {
+                            <XmasGridContext Ctx="@step" />
+                        }
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="collapsible" @onclick="ToggleStepsPart1">Show Steps Part 1</button>
+                }
+            </div>
+        }
+        @if (Steps2 is not null)
+        {
+            <div>
+                @if (WordSearch2 is not null)
+                {
+                    <div class="collapsibleContent" style="max-height:25em;overflow:auto">
+                        @if (XmasSVisible)
+                        {
+                            <button type="button" class="collapsible active" @onclick="ToggleXmasS">Collapse ShowXmasS 2</button>
+                            @foreach (var step in WordSearch2.XmasS)
+                            {
+                                <XmasGridContext Ctx="@step" />
+                            }
+                        }
+                        else
+                        {
+                            <button type="button" class="collapsible" @onclick="ToggleXmasS">ShowXmasS 2</button>
+                        }
+                    </div>
+                }
+                @if (StepsPart2Visible)
+                {
+                    <div class="collapsibleContent" style="max-height:25em;overflow:scroll">
+                        <button type="button" class="collapsible active" @onclick="ToggleStepsPart2">Steps Part 2:</button>
+                        @foreach (var step in Steps2)
+                        {
+                            <XmasGridContext Ctx="@step" />
+                        }
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="collapsible" @onclick="ToggleStepsPart2">Show Steps Part 2</button>
+                }
+            </div>
+        }
+    </div>
+</Puzzle>
+
+@code
+{
+
+    public IEnumerable<PaperRollCheker.MovableRollContext> Steps1 { get; private set; } = null!;
+    public string InContextNodes1 { get; private set; } = null!;
+    public IEnumerable<PaperRollCheker.MovableRollContext> Steps2 { get; private set; } = null!;
+    public string InContextNodes2 { get; private set; } = null!;
+    public PaperRollCheker? WordSearch1 { get; private set; }
+    public PaperRollCheker? WordSearch2 { get; private set; }
+
+
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input;
+            WordSearch1 = new PaperRollCheker(lines);
+
+            Steps1 = WordSearch1.GetUnblockedRolls().ToList();
+
+            InContextNodes1 = WordSearch1.ToString();
+            p.Result1 = Steps1.Count();
+            p.Result1Str = $"UnblockedCount: {p.Result1}";
+            yield return p.Result1Str;
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input;
+            WordSearch2 = new PaperRollCheker(lines);
+            Steps2 = WordSearch2.RepeatedlyUnblockRolls().ToList();
+            InContextNodes2 = WordSearch2.ToString();
+
+            foreach (var item in Steps2)
+            {
+                yield return WordSearch2.ToString();
+            }
+
+            p.Result2 = WordSearch2.TotalRollsRemoved;
+            p.Result2Str = $"TotalRemoved: {p.Result2}";
+            yield return p.Result2Str;
+        }
+    }
+
+    public void ToggleStepsPart1()
+    {
+        StepsPart1Visible = !StepsPart1Visible;
+        StateHasChanged();
+
+    }
+    public bool StepsPart1Visible { get; set; }
+
+    public void ToggleStepsPart2()
+    {
+        StepsPart2Visible = !StepsPart2Visible;
+        StateHasChanged();
+
+    }
+    public bool StepsPart2Visible { get; set; }
+
+    public void ToggleXmasS()
+    {
+
+        XmasSVisible = !XmasSVisible;
+        StateHasChanged();
+    }
+    public bool XmasSVisible { get; set; }
+
+
+    public void ToggleBoardVisible()
+    {
+        BoardVisible = !BoardVisible;
+        StateHasChanged();
+    }
+    public bool BoardVisible { get; set; }
+}

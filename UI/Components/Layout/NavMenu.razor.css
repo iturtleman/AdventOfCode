@@ -103,3 +103,22 @@
         overflow-y: auto;
     }
 }
+
+.nav-year {
+    color: white;
+    padding-top: 0.5rem;
+}
+
+.nav-year-heading {
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 0.5rem;
+}
+
+.nav-year .nav-item:first-of-type {
+    padding-top: 0;
+}

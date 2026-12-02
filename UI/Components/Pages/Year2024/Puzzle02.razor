@@ -1,0 +1,46 @@
+﻿@page "/2024/puzzle-2"
+@using AdventOfCode2024
+@using System.Text.Json
+@using UI.Components.Layout
+
+<Puzzle Year="2024" Title="Puzzle 2"
+        InputFilePattern="puzzle02"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2" />
+
+@code
+{
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            var levels = lines
+                .Select(SafeLevelChecker.ParseLinePart1)
+                .ToList();
+
+            var evaluatedSafe = levels.Select(SafeLevelChecker.WigglesCorrectly).ToList();
+
+            p.Result1 = SafeLevelChecker.SafeCount(evaluatedSafe);
+
+            yield return p.Result1Str = $"Safe Count: {p.Result1}";
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            var levels = lines
+                .Select(SafeLevelChecker.ParseLinePart1)
+                .ToList();
+
+            var evaluatedSafe = levels.Select(a => SafeLevelChecker.WigglesCorrectlyTolerant(a, 1)).ToList();
+
+            p.Result2 = SafeLevelChecker.SafeCount(evaluatedSafe);
+
+            yield return p.Result2Str = $"Safe Count: {p.Result2}";
+        }
+    }
+}
