@@ -1,4 +1,4 @@
-namespace AdventOfCode2025.Puzzle1;
+namespace AdventOfCode2026.Puzzle1;
 
 using System;
 using System.Collections.Generic;

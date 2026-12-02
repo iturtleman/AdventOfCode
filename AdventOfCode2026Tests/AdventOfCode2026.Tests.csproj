@@ -30,6 +30,6 @@
     <ProjectReference Include="..\UI\UI.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../**2026/Data/**/*" />
+    <EmbeddedResource Include="../AdventOfCode2026/Data/**/*" />
   </ItemGroup>
 </Project>

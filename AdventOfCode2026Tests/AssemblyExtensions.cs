@@ -1,4 +1,4 @@
-﻿namespace AdventOfCode2025.Tests;
+﻿namespace AdventOfCode2026.Tests;
 
 using System.Diagnostics;
 using System.Reflection;
