@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using static System.Net.Mime.MediaTypeNames;
 
-namespace AdventOfCode2026;
+namespace AdventOfCode2025;
 
 public class PaperRollCheker
 {

@@ -62,7 +62,7 @@ public class Grid<TPos, T> : IReadOnlyDictionary<Position<TPos>, GridData<TPos, 
         return ((IEnumerable)grid).GetEnumerator();
     }
 
-    internal bool InBounds(Position<TPos> data)
+    public bool InBounds(Position<TPos> data)
     {
         return data.X >= TPos.Zero
             && data.Y >= TPos.Zero

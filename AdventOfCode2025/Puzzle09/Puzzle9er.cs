@@ -1,5 +1,5 @@
 ﻿
-namespace AdventOfCode2026;
+namespace AdventOfCode2025;
 
 using System;
 using System.Collections.Generic;

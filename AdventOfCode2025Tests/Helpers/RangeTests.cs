@@ -1,6 +1,6 @@
 ﻿using AdventOfCode.Helpers;
 
-namespace AdventOfCode2026.Tests.Helpers;
+namespace AdventOfCode2025.Tests.Helpers;
 
 using Range = Range<long>;
 

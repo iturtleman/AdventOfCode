@@ -3,7 +3,7 @@ using System.Reflection;
 using System.Text;
 using Newtonsoft.Json;
 
-namespace AdventOfCode2026.Tests;
+namespace AdventOfCode2025.Tests;
 
 public static class AssemblyExtensions
 {

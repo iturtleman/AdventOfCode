@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using AdventOfCode.Helpers;
 
-namespace AdventOfCode2026;
+namespace AdventOfCode2025;
 
 public class IdRangeCheckerChecker
 {

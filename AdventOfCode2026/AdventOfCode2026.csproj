@@ -20,5 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Helpers\Helpers.csproj" />
   </ItemGroup>
-
+  <ItemGroup>
+    <Using Include="AdventOfCode.Helpers" />
+  </ItemGroup>
 </Project>
