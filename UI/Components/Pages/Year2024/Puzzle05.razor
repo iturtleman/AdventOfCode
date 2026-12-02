@@ -1,0 +1,110 @@
+﻿@page "/2024/puzzle-5"
+@using AdventOfCode2024
+@using System.Text.Json
+@using UI.Components.Layout
+
+<Puzzle Year="2024" Title="Puzzle 5"
+        InputFilePattern="puzzle05"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2">
+    <div>
+        @if (Steps1 is not null)
+        {
+            <div>
+                @if (StepsPart1Visible)
+                {
+                    <div class="collapsibleContent" style="max-height:25em;overflow:scroll">
+                        <button type="button" class="collapsible active" @onclick="ToggleStepsPart1">Steps Part 1:</button>
+                        @foreach (var step in Steps1)
+                        {
+                            <PageOrderContext Ctx="@step" />
+                        }
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="collapsible" @onclick="ToggleStepsPart1">Show Steps Part 1</button>
+                }
+            </div>
+        }
+        @if (Steps2 is not null)
+        {
+            <div>
+                @if (StepsPart2Visible)
+                {
+                    <div class="collapsibleContent" style="max-height:25em;overflow:scroll">
+                        <button type="button" class="collapsible active" @onclick="ToggleStepsPart2">Steps Part 2:</button>
+                        @foreach (var step in Steps2)
+                        {
+                            <PageOrderContext Ctx="@step" />
+                        }
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="collapsible" @onclick="ToggleStepsPart2">Show Steps Part 2</button>
+                }
+            </div>
+        }
+    </div>
+</Puzzle>
+
+@code
+{
+    public IEnumerable<PageSorter.OrderContext> Steps1 { get; private set; } = null!;
+    public IEnumerable<PageSorter.OrderContext> Steps2 { get; private set; } = null!;
+    public PageSorter? PageSorter { get; private set; }
+
+
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input;
+            PageSorter = new PageSorter(lines);
+
+            Steps1 = PageSorter.Edits
+                .Select(PageSorter.CheckOrderedByRules)
+                .Where(a => a.IsOrderedCorrectly)
+                .ToList();
+            p.Result1 = Steps1
+                .Sum(a => a.MiddleNumber);
+            p.Result1Str = $"Ordered Sum: {p.Result1}";
+            yield return p.Result1Str;
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input;
+            PageSorter = new PageSorter(lines);
+            Steps2 = PageSorter.Edits
+                .Select(PageSorter.CheckOrderedByRules)
+                .Where(a => !a.IsOrderedCorrectly)
+                .Select(PageSorter.OrderCorrectly)
+                .ToList();
+            p.Result2 = Steps2
+                .Sum(a => a.MiddleNumber);
+            p.Result2Str = $"Ordered Sum: {p.Result2}";
+            yield return p.Result2Str;
+        }
+    }
+
+    public void ToggleStepsPart1()
+    {
+        StepsPart1Visible = !StepsPart1Visible;
+        StateHasChanged();
+
+    }
+    public bool StepsPart1Visible { get; set; }
+
+    public void ToggleStepsPart2()
+    {
+        StepsPart2Visible = !StepsPart2Visible;
+        StateHasChanged();
+
+    }
+    public bool StepsPart2Visible { get; set; }
+}

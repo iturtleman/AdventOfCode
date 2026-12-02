@@ -2,7 +2,7 @@ namespace AdventOfCode2025.Tests.Puzzles;
 using System.Text;
 using Newtonsoft.Json;
 using UI.Components.Layout;
-using UI.Components.Pages;
+using UI.Components.Pages.Year2025;
 
 [TestClass]
 public class Puzzle1Tests

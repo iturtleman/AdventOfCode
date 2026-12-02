@@ -3,7 +3,7 @@ namespace AdventOfCode2025.Tests.Puzzles;
 using System.Diagnostics;
 using System.Text;
 using UI.Components.Layout;
-using UI.Components.Pages;
+using UI.Components.Pages.Year2025;
 
 [TestClass]
 public class Puzzle9Tests

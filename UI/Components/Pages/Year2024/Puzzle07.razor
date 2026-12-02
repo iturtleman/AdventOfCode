@@ -1,0 +1,177 @@
+﻿@page "/2024/puzzle-7"
+@using AdventOfCode2024
+@using System.Text.Json
+@using UI.Components.Layout
+@using static AdventOfCode2024.GuardMapper
+
+<Puzzle Year="2024" Title="Puzzle 7"
+        InputFilePattern="puzzle07"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2"
+        DelayTime="@TimeSpan.FromSeconds(.001)"
+        MaxRunTime="@TimeSpan.FromMinutes(10)"
+        TypeHandlers="@TypeHandlers">
+    <div>
+        @if (Steps1 is not null)
+        {
+            <div>
+                @if (StepsPart1Visible)
+                {
+                    <button type="button" class="collapsible active" @onclick="ToggleStepsPart1">Collapse Part 1:</button>
+                    <div class="collapsibleContent">
+                        @foreach (var step in Steps1)
+                        {
+                            <code>@step</code>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="collapsible" @onclick="ToggleStepsPart1">Show Steps Part 1</button>
+                }
+            </div>
+        }
+        @if (Steps2 is not null)
+        {
+            <div>
+                @if (StepsPart2Visible)
+                {
+                    @if (DebugInfo2 is not null)
+                    {
+                        var str = new Grid<char>(GuardedRoom.Grid.Select(a => a with
+                            {
+                                Value = DebugInfo2.Contains(a.Position)
+                            ? BlockMarker
+                            : a.Value/*reset to not blocked for infinity check*/,
+                            }));
+                        <code class="autoWrappingCode">@str</code>
+                    }
+                    <div>
+                        <button type="button" class="collapsible active" @onclick="ToggleStepsPart2">Collapse Part 2:</button>
+                        <button type="button" class="collapsible active" @onclick="ToggleShowFailures">Toggle Failures</button>
+                    </div>
+                    <div style="max-height:50vh;overflow-y:auto;">
+                        @foreach (var ctx in Steps2)
+                        {
+                            var steps = ctx.Steps.ToList();
+                            var isSuccess = ctx.Successful;
+                            var preview = ctx.Preview;
+                            var indx = ctx.Id ?? "Initial";
+                            if (isSuccess || ShowFailures)
+                            {
+                                <CollapsableScrollable Id="@indx" WasSuccessful="@isSuccess" Preview=@preview>
+                                    @foreach (var step in steps)
+                                    {
+                                        <code>@step</code>
+                                    }
+                                </CollapsableScrollable>
+                            }
+                        }
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="collapsible" @onclick="ToggleStepsPart2">Show Steps Part 2</button>
+                }
+            </div>
+        }
+    </div>
+</Puzzle>
+
+@code
+{
+    public IEnumerable<string> Steps1 { get; private set; } = null!;
+    public Step1Context? Part1Context { get; private set; } = null!;
+    public IList<Step2Context> Steps2 { get; private set; } = null!;
+    public HashSet<Position<int>>? DebugInfo2 { get; private set; }
+    public GuardMapper? GuardedRoom { get; private set; }
+    public Dictionary<Type, Func<Puzzle, object, object>> TypeHandlers { get; set; } = new()
+    {
+
+    };
+
+    public IEnumerable<object> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input;
+
+            GuardedRoom = new GuardMapper(lines)
+                {
+                    Debug = () => p.DebugVisble,
+                };
+
+            var steps = GuardedRoom.Part1();
+
+            Steps1 = new List<string>();
+            foreach (var step in steps)
+            {
+                if (step is string s)
+                {
+                    ((List<string>)Steps1).Add(s);
+                }
+                else if (step is Step1Context s1ctx)
+                {
+                    this.Part1Context = s1ctx;
+                }
+                yield return step;
+            }
+
+            p.Result1 = GuardedRoom.StepsTaken1;
+            p.Result1Str = $"StepsTaken: {p.Result1}";
+            yield return p.Result1Str;
+        }
+    }
+
+    public IEnumerable<object> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            if (GuardedRoom is null || Part1Context is null)
+            {
+                OnClickPart1(p).ToList();
+            }
+
+            p.Result2 = p.Result2Str = $"Running w/o debug for {Part1Context!.VisitedCount}";
+
+            Steps2 = new List<Step2Context>();
+            var part2Res = GuardedRoom.Part2(Part1Context!);
+
+            foreach (var parallelstep in part2Res.Steps.Value)
+            {
+                Steps2.Add(parallelstep);
+                yield return 1;
+            }
+
+            p.Result2 = part2Res.PossiblePositionsToBlock.Count;
+            DebugInfo2 = part2Res.PossiblePositionsToBlock;
+            p.Result2Str = $"BlockSpots: {p.Result2}";
+            yield return p.Result2Str;
+        }
+    }
+
+    public void ToggleStepsPart1()
+    {
+        StepsPart1Visible = !StepsPart1Visible;
+        StateHasChanged();
+
+    }
+    public bool StepsPart1Visible { get; set; }
+
+    public void ToggleStepsPart2()
+    {
+        StepsPart2Visible = !StepsPart2Visible;
+        StateHasChanged();
+
+    }
+    public bool StepsPart2Visible { get; set; }
+
+
+    public void ToggleShowFailures()
+    {
+        ShowFailures = !ShowFailures;
+        StateHasChanged();
+
+    }
+    public bool ShowFailures { get; set; }
+}

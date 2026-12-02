@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using AdventOfCode.Helpers;
 using UI.Components.Layout;
-using UI.Components.Pages;
+using UI.Components.Pages.Year2025;
 
 [TestClass]
 public class Puzzle2Tests
