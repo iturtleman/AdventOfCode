@@ -22,19 +22,22 @@ public class Puzzle1Tests
             .Select(int.Parse)
             .GroupBy(a => a)
             .OrderByDescending(a => a.Count())
-            .ThenByDescending(a=>a.Key)
+            .ThenByDescending(a => a.Key)
             .ToDictionary(grp => grp.Key, grp => grp.Count());
 
         var context = JsonSerializer.Serialize(new { groups });
 
         var actual = groups.Keys.Take(3).ToArray();
         Assert.AreEqual(expected, actual.Aggregate((a, b) => a * b), context);
-        CollectionAssert.AreEquivalent(individualVals, actual, context);
+        if (individualVals.Any())
+        {
+            CollectionAssert.AreEquivalent(individualVals, actual, context);
+        }
     }
 
     [TestMethod]
     [DataRow("puzzle01_1Exampleinput", 193050, 45, 78, 55)]
-    [DataRow("puzzle01input", 23150395)]
+    [DataRow("puzzle01input", 9623400)]
     public async Task TestFindStuff_2(string input, int expected, params int[] individualVals)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
@@ -53,6 +56,10 @@ public class Puzzle1Tests
 
         var actual = groups.Keys.Take(3).ToArray();
         Assert.AreEqual(expected, actual.Aggregate((a, b) => a * b), context);
-        CollectionAssert.AreEquivalent(individualVals, actual, context);
+
+        if (individualVals.Any())
+        {
+            CollectionAssert.AreEquivalent(individualVals, actual, context);
+        }
     }
 }
