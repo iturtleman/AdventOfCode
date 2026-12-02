@@ -4,8 +4,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Numerics;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Microsoft.Z3;
 
 public class Puzzle10er
@@ -36,55 +38,46 @@ public class Puzzle10er
 
     public static TurnedOnResult TurnOn(Machine machine, bool part2 = false)
     {
-        var priorityQueue = new PriorityQueue<TurnOnSteps, long>([(new TurnOnSteps { Machine = machine, StepsSoFar = [], }, 1L)]);
-        while (priorityQueue.Count > 0)
+        var buttonMasks = machine.Buttons
+            .Select(b => b.Activations.Aggregate(0L, (m, i) => m | (1L << i)))
+            .ToArray();
+
+        var bestSubset = -1;
+        var bestCount = int.MaxValue;
+        var pressed = new List<int>();
+        for (var subset = 0; subset < 1 << buttonMasks.Length; subset++)
         {
-            var curr = priorityQueue.Dequeue();
+            var count = BitOperations.PopCount((uint)subset);
+            if (count >= bestCount) continue; // can't beat what we already have
 
-            foreach (var b in machine.Buttons)
+            var lights = 0L;
+            var currClicks = new List<int>();
+            for (var i = 0; i < buttonMasks.Length; i++)
             {
-                var step = curr with
+                if ((subset & (1 << i)) != 0)
                 {
-                    Machine = curr.Machine with
-                    {
-                        Inidcators = Click(curr, b),
-                        CurrentJoltages = ClickJoltage(curr, b),
-                    },
-                    StepsSoFar = [.. curr.StepsSoFar, b],
-                };
-
-                if (!part2)
-                {
-                    // see if pressing this button puts us at our target
-                    if (step.Machine.IsTurnedOn)
-                    {
-                        return new TurnedOnResult { BestSolution = step };
-                    }
-
-                    // do not infinitely recurse 
-                    if (step.Machine.Inidcators != 0)
-                    {
-                        priorityQueue.Enqueue(step, step.StepsSoFar.Count);
-                    }
-                }
-                else
-                {
-                    // see if pressing this button puts us at our target
-                    if (step.Machine.IsTurnedOnShockingly)
-                    {
-                        return new TurnedOnResult { BestSolution = step };
-                    }
-
-                    // do not infinitely recurse 
-                    var impossible = step.Machine.CannotJoltUpMore;
-                    if (!impossible)
-                    {
-                        priorityQueue.Enqueue(step, step.StepsSoFar.Count);
-                    }
+                    lights ^= buttonMasks[i];
+                    currClicks.Add(i);
                 }
             }
+
+            if (lights == machine.TargetIndicator)
+            {
+                bestSubset = subset;
+                bestCount = count;
+                pressed = currClicks;
+            }
         }
-        throw new Exception($"Unreachable");
+
+        if (bestSubset < 0)
+        {
+            throw new InvalidOperationException($"No combination of buttons turns on {machine}");
+        }
+
+        return new TurnedOnResult
+        {
+            BestSolution = new TurnOnSteps { StepsSoFar = [.. pressed.Select(b => machine.Buttons[b])], Machine = machine },
+        };
     }
 
     public static IEnumerable<TurnedOnResult2> TurnOn2(Machine machine)
