@@ -1,5 +1,6 @@
 namespace AdventOfCode2025.Tests.Puzzles;
 using System.Text;
+using AdventOfCode2025.Puzzle1;
 using Newtonsoft.Json;
 using UI.Components.Layout;
 using UI.Components.Pages.Year2025;
@@ -8,8 +9,8 @@ using UI.Components.Pages.Year2025;
 public class Puzzle1Tests
 {
     [TestMethod]
-    [DataRow("puzzle01_1Exampleinput", 11)]
-    [DataRow("puzzle01input", 936063)]
+    [DataRow("puzzle01_1Exampleinput", 3)]
+    [DataRow("puzzle01input", 1036)]
     public async Task TestCalibration_1(string input, int expected)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
@@ -24,7 +25,7 @@ public class Puzzle1Tests
 
         var summy = new Puzzle01().OnClickPart1(p).ToList();
 
-        Assert.AreEqual(expected, p.Result1, JsonConvert.SerializeObject(new
+        Assert.AreEqual(expected, ((ZeroSafeCounterStep)p.Result1!).NumberOfZeroes, JsonConvert.SerializeObject(new
         {
             p.DebugInfo1,
             summy,
@@ -32,8 +33,8 @@ public class Puzzle1Tests
     }
 
     [TestMethod]
-    [DataRow("puzzle01_1Exampleinput", 31)]
-    [DataRow("puzzle01input", 23150395)]
+    [DataRow("puzzle01_1Exampleinput", 6)]
+    [DataRow("puzzle01input", 6228)]
     public async Task TestCalibration_2(string input, int expected)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
@@ -47,7 +48,7 @@ public class Puzzle1Tests
 
         var simliarityScore = new Puzzle01().OnClickPart2(p).ToList();
 
-        Assert.AreEqual(expected, p.Result2, JsonConvert.SerializeObject(new
+        Assert.AreEqual(expected, ((ZeroSafeCounterStep)p.Result2!).NumberOfZeroesPart2, JsonConvert.SerializeObject(new
         {
             p.DebugInfo2,
             simliarityScore,

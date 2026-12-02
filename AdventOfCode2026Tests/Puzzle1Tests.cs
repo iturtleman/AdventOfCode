@@ -1,7 +1,7 @@
 namespace AdventOfCode2026.Tests.Puzzles;
 
 using System.Text;
-using System.Text.Json;
+using AdventOfCode2026.Puzzle1;
 using UI.Components.Layout;
 using UI.Components.Pages.Year2026;
 
@@ -13,25 +13,15 @@ public class Puzzle1Tests
     [DataRow("puzzle01input", 43117448)]
     public async Task TestFindStuff_1(string input, int expected, params int[] individualVals)
     {
-        using var stream = GetType().Assembly.GetStream($"{input}.txt");
-        using var streamReader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        var p = new Puzzle { Input = await ReadInput(input) };
 
-        var inputStr = (await streamReader.ReadToEndAsync());
+        new Puzzle01().OnClickPart1(p).ToList();
 
-        var groups = inputStr.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
-            .Select(int.Parse)
-            .GroupBy(a => a)
-            .OrderByDescending(a => a.Count())
-            .ThenByDescending(a => a.Key)
-            .ToDictionary(grp => grp.Key, grp => grp.Count());
-
-        var context = JsonSerializer.Serialize(new { groups });
-
-        var actual = groups.Keys.Take(3).ToArray();
-        Assert.AreEqual(expected, actual.Aggregate((a, b) => a * b), context);
+        var result = (SupplyRailwayResult)p.DebugInfo1!;
+        Assert.AreEqual(expected, p.Result1, result.ToString());
         if (individualVals.Any())
         {
-            CollectionAssert.AreEquivalent(individualVals, actual, context);
+            CollectionAssert.AreEquivalent(individualVals, result.Top, result.ToString());
         }
     }
 
@@ -40,26 +30,22 @@ public class Puzzle1Tests
     [DataRow("puzzle01input", 9623400)]
     public async Task TestFindStuff_2(string input, int expected, params int[] individualVals)
     {
-        using var stream = GetType().Assembly.GetStream($"{input}.txt");
-        using var streamReader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        var p = new Puzzle { Input = await ReadInput(input) };
 
-        var inputStr = (await streamReader.ReadToEndAsync());
+        new Puzzle01().OnClickPart2(p).ToList();
 
-        var groups = inputStr.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
-            .Select(int.Parse)
-            .GroupBy(a => a)
-            .OrderBy(a => a.Count())
-            .ThenByDescending(a => a.Key)
-            .ToDictionary(grp => grp.Key, grp => grp.Count());
-
-        var context = JsonSerializer.Serialize(new { groups });
-
-        var actual = groups.Keys.Take(3).ToArray();
-        Assert.AreEqual(expected, actual.Aggregate((a, b) => a * b), context);
-
+        var result = (SupplyRailwayResult)p.DebugInfo2!;
+        Assert.AreEqual(expected, p.Result2, result.ToString());
         if (individualVals.Any())
         {
-            CollectionAssert.AreEquivalent(individualVals, actual, context);
+            CollectionAssert.AreEquivalent(individualVals, result.Top, result.ToString());
         }
+    }
+
+    private async Task<string> ReadInput(string input)
+    {
+        using var stream = GetType().Assembly.GetStream($"{input}.txt");
+        using var streamReader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return await streamReader.ReadToEndAsync();
     }
 }
