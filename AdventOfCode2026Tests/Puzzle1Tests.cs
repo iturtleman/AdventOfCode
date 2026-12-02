@@ -10,7 +10,7 @@ public class Puzzle1Tests
 {
     [TestMethod]
     [DataRow("puzzle01_1Exampleinput", 186276, 76, 57, 43)]
-    [DataRow("puzzle01input", 936063)]
+    [DataRow("puzzle01input", 43117448)]
     public async Task TestFindStuff_1(string input, int expected, params int[] individualVals)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
@@ -19,7 +19,7 @@ public class Puzzle1Tests
         var inputStr = (await streamReader.ReadToEndAsync());
 
         var groups = inputStr.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
-            .Select(long.Parse)
+            .Select(int.Parse)
             .GroupBy(a => a)
             .OrderByDescending(a => a.Count())
             .ThenByDescending(a=>a.Key)
@@ -27,26 +27,32 @@ public class Puzzle1Tests
 
         var context = JsonSerializer.Serialize(new { groups });
 
-        CollectionAssert.AreEquivalent(individualVals, groups.Take(3).Select(a=>a.Key).ToArray(), context);
-        Assert.AreEqual(expected, groups.Values.Take(3).Aggregate((a, b) => a * b), context);
+        var actual = groups.Keys.Take(3).ToArray();
+        Assert.AreEqual(expected, actual.Aggregate((a, b) => a * b), context);
+        CollectionAssert.AreEquivalent(individualVals, actual, context);
     }
 
     [TestMethod]
-    [DataRow("puzzle01_1Exampleinput", 31)]
+    [DataRow("puzzle01_1Exampleinput", 193050, 45, 78, 55)]
     [DataRow("puzzle01input", 23150395)]
-    public async Task TestCalibration_2(string input, int expected)
+    public async Task TestFindStuff_2(string input, int expected, params int[] individualVals)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
         using var streamReader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
 
         var inputStr = (await streamReader.ReadToEndAsync());
 
-        var groups = input.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
-            .Select(long.Parse)
+        var groups = inputStr.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(int.Parse)
             .GroupBy(a => a)
-            .OrderByDescending(a => a.Count())
+            .OrderBy(a => a.Count())
+            .ThenByDescending(a => a.Key)
             .ToDictionary(grp => grp.Key, grp => grp.Count());
 
-        Assert.AreEqual(expected, groups.Values.Take(3).Aggregate((a, b) => a * b));
+        var context = JsonSerializer.Serialize(new { groups });
+
+        var actual = groups.Keys.Take(3).ToArray();
+        Assert.AreEqual(expected, actual.Aggregate((a, b) => a * b), context);
+        CollectionAssert.AreEquivalent(individualVals, actual, context);
     }
 }
