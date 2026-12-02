@@ -1,4 +1,4 @@
-﻿namespace AdventOfCode2025.Tests;
+﻿namespace AdventOfCode.TestHelpers;
 
 using JsonDiffPatchDotNet.Formatters.JsonPatch;
 using JsonDiffPatchDotNet;

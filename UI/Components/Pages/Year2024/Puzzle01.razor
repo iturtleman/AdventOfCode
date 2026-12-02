@@ -1,0 +1,47 @@
+﻿@page "/2024/puzzle-1"
+@using AdventOfCode2024
+@using System.Text.Json
+@using UI.Components.Layout
+
+<Puzzle Year="2024" Title="Puzzle 1"
+        InputFilePattern="puzzle01"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2" />
+
+@code
+{
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            var numbers = lines
+                .Select(MapDistanceChecker.ParseLinePart1)
+                .ToList();
+
+            var lefty = numbers.Select(a => a.left).ToList();
+            var righty = numbers.Select(a => a.right).ToList();
+            p.Result1 = MapDistanceChecker.GetDistance(lefty, righty);
+            yield return p.Result1Str = $"Map Disance: {p.Result1}";
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+
+            var numbers = lines
+           .Select(MapDistanceChecker.ParseLinePart1)
+           .ToList();
+
+            var lefty = numbers.Select(a => a.left).OrderBy(a => a).ToList();
+            var righty = numbers.Select(a => a.right).OrderBy(a => a).ToList();
+
+            p.Result2 = MapDistanceChecker.SimilarityScore(lefty, righty);
+
+            yield return p.Result2Str = $"Similarity Score: {p.Result2}";
+        }
+    }
+}

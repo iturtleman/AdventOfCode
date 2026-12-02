@@ -1,0 +1,35 @@
+﻿@page "/2024/puzzle-3"
+@using AdventOfCode2024
+@using System.Text.Json
+@using UI.Components.Layout
+
+<Puzzle Year="2024" Title="Puzzle 3"
+        InputFilePattern="puzzle03"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2" />
+
+@code
+{
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var mults = CorruptedMultiplierFixer.ParseLinePart1(p.Input).ToList();
+            p.Result1 = mults.Select(a => a.Multiplied).Sum();
+
+            yield return p.Result1Str = $"{p.Result1}";
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+
+            var mults = CorruptedMultiplierFixer.ParseLinePart2(p.Input).ToList();
+            p.Result2 = mults.Select(a => a.Multiplied).Sum();
+
+            yield return p.Result2Str = $"{p.Result2}";
+        }
+    }
+}

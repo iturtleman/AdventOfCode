@@ -1,11 +1,11 @@
-﻿namespace AdventOfCode2026.Tests;
-
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 using Newtonsoft.Json;
 
-public static class AssemblyExtensions
+namespace AdventOfCode.TestHelpers;
+
+public static class TestAssemblyExtensions
 {
     /// <summary>
     /// returns a JObject from an embeddd file
