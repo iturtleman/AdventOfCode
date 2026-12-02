@@ -24,7 +24,7 @@ public class Puzzle1Tests
 
         var summy = new Puzzle01().OnClickPart1(p).ToList();
 
-        Assert.AreEqual(expected, p.Result1, JsonConvert.SerializeObject(new
+        Assert.AreEqual(expected, (int?)p.Result1, JsonConvert.SerializeObject(new
         {
             p.DebugInfo1,
             summy,
@@ -47,7 +47,7 @@ public class Puzzle1Tests
 
         var simliarityScore = new Puzzle01().OnClickPart2(p).ToList();
 
-        Assert.AreEqual(expected, p.Result2, JsonConvert.SerializeObject(new
+        Assert.AreEqual(expected, (int?)p.Result2, JsonConvert.SerializeObject(new
         {
             p.DebugInfo2,
             simliarityScore,
