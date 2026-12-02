@@ -6,13 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!-- Every AdventOfCode{Year} project is referenced automatically; each embeds its own Data/ inputs. -->
   <ItemGroup>
     <ProjectReference Include="../**/*.csproj" />
     <ProjectReference Remove ="../**/UI.csproj" />
     <ProjectReference Remove ="../**/*Tests.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="../**/Data/**/*" />
   </ItemGroup>
 </Project>

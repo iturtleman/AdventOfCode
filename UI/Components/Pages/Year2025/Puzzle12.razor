@@ -1,15 +1,15 @@
-﻿@page "/puzzle-6"
+﻿@page "/2025/puzzle-12"
 @using AdventOfCode2025
 @using System.Text.Json
 @using UI.Components.Layout
-@using static AdventOfCode2025.MathSolver
 
-<Puzzle Title="Puzzle 6"
-InputFilePattern="puzzle06"
+<Puzzle Year="2025" Title="Puzzle 12"
+InputFilePattern="puzzle12"
 OnClickcPart1="OnClickPart1"
 OnClickcPart2="OnClickPart2"
 DelayTime="@TimeSpan.FromSeconds(.001)"
 MaxRunTime="@TimeSpan.FromMinutes(10)"
+StepsToRunAtATime = "100000"
 TypeHandlers="@TypeHandlers">
     <div>
     </div>
@@ -17,46 +17,46 @@ TypeHandlers="@TypeHandlers">
 
 @code
 {
-    public MathSolver? GuardedRoom { get; private set; }
     public Dictionary<Type, Func<Puzzle, object, object>> TypeHandlers { get; set; } = new()
     {
 
     };
 
-    public IEnumerable<object> OnClickPart1(Puzzle p)
+    public IEnumerable<object?> OnClickPart1(Puzzle p)
     {
         if (p.Input is not null)
         {
-            var lines = p.Input;
+            var helper = new Puzzle12er(p.Input);
 
-            var sums = new List<long>();
-            foreach (var item in MathSolver.GetTotalSumOfMathPart1(lines))
+            var stuff = new List<string>();
+            foreach (var region in helper.GetRegionsThatCanFitPresents())
             {
-                sums.Add(item);
-                yield return item;
+                stuff.Add(region);
+                yield return region;
             }
 
-            var sum = sums.Sum();
-            p.Result1 = sum;
-            yield return p.Result1Str = $"Total sum: {sum}";//, {JsonSerializer.Serialize(sums)}";
+            var answer = stuff.Count;
+                         p.Result1 = answer;
+            yield return p.Result1Str = $"Paths: {answer}\n{string.Join("\n\n", stuff)}";
         }
     }
 
     public IEnumerable<object> OnClickPart2(Puzzle p)
     {
         if (p.Input is not null)
-        {
-           var lines = p.Input;
+        { 
+            var helper = new Puzzle12er(p.Input);
 
-            var sum = 0L;
-            foreach (var item in MathSolver.GetTotalSumOfMathPart2(lines))
+            var stuff = new List<string>();
+            foreach (var region in helper.GetRegionsThatCanFitPresents())
             {
-                sum += item;
-                yield return sum;
+                stuff.Add(region);
+                yield return region;
             }
 
-            p.Result2 = sum;
-            yield return p.Result2Str = $"Total sum: {sum}";
+            var answer = stuff.Count;
+                         p.Result2 = answer;
+            yield return p.Result2Str = $"Paths: {answer}";
         }
     }
 

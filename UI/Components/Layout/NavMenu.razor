@@ -1,6 +1,4 @@
-﻿@using System.Text.RegularExpressions;
-@using System.Reflection
-
+﻿
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">UI</a>
@@ -17,18 +15,21 @@
             </NavLink>
         </div>
 
-        @foreach (var name in GetRoutableComponents())
+        @foreach (var year in PuzzleCatalog.ByYear())
         {
-            <div class="nav-item px-3">
-                <NavLink class="nav-link"
-                         href="@Regex.Replace(name, @"(\B[A-Z]|\d+)", "-$1").ToLower()">
-                    @Regex.Replace(name, @"(\B[A-Z]|\d+)", " $1")
-                </NavLink>
-            </div>
+            <details class="nav-year px-3" open="@(year.Key == LatestYear)">
+                <summary class="nav-year-heading" onclick="event.stopPropagation()">@year.Key</summary>
+                @foreach (var puzzle in year)
+                {
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="@puzzle.Route">@puzzle.Name</NavLink>
+                    </div>
+                }
+            </details>
         }
     </nav>
 </div>
 
 @code {
-    public IEnumerable<string> GetRoutableComponents() => ListRazorPages.GetRoutableComponents();
+    private static int LatestYear => PuzzleCatalog.All.Select(p => p.Year).DefaultIfEmpty().Max();
 }

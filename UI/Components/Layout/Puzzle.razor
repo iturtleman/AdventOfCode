@@ -1,10 +1,12 @@
-﻿@using AdventOfCode2025
+﻿@using System.Reflection
 @using System.Text.Json
 @using System.Diagnostics
 @using AdventOfCode.Helpers
 @attribute [StreamRendering]
 
-<PageTitle>@Title</PageTitle>
+<PageTitle>@Year - @Title</PageTitle>
+
+<h3>@Year - @Title</h3>
 
 <div>
     <div>
@@ -87,6 +89,12 @@
 
     [Parameter]
     public string Title { get; set; } = null!;
+
+    /// <summary>Puzzle year; inputs are read from the embedded Data of the AdventOfCode{Year} assembly.</summary>
+    [Parameter, EditorRequired]
+    public int Year { get; set; }
+
+    private Assembly DataAssembly => Assembly.Load($"AdventOfCode{Year}");
 
     [Parameter]
     public Func<Puzzle, IEnumerable<object>> OnClickcPart1 { get; set; } = null!;
@@ -218,18 +226,18 @@
     {
         await base.OnInitializedAsync();
         var inputFilePattern = InputFilePattern;
-        Inputs = typeof(MapDistanceChecker).Assembly.GetManifestResourceNames()
+        Inputs = DataAssembly.GetManifestResourceNames()
             .Where(a => a.Contains(inputFilePattern, StringComparison.InvariantCultureIgnoreCase))
             .OrderBy(a => a.Replace(inputFilePattern, string.Empty))
             .ToList();
         if (!Inputs.Any())
         {
-            Result1Str = $"All resource names: {JsonSerializer.Serialize(typeof(MapDistanceChecker).Assembly.GetManifestResourceNames())}";
+            Result1Str = $"All resource names: {JsonSerializer.Serialize(DataAssembly.GetManifestResourceNames())}";
         }
         else
         {
             InputFile = Inputs.First();
-            Input = await typeof(MapDistanceChecker).Assembly.GetManifestResourceStringAsync(InputFile);
+            Input = await DataAssembly.GetManifestResourceStringAsync(InputFile);
         }
     }
 
@@ -237,7 +245,7 @@
     {
         if (InputFile is not null)
         {
-            Input = await typeof(MapDistanceChecker).Assembly.GetManifestResourceStringAsync(InputFile);
+            Input = await DataAssembly.GetManifestResourceStringAsync(InputFile);
         }
 
         StateHasChanged();

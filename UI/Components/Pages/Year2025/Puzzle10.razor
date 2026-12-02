@@ -1,10 +1,10 @@
-﻿@page "/puzzle-12"
+﻿@page "/2025/puzzle-10"
 @using AdventOfCode2025
 @using System.Text.Json
 @using UI.Components.Layout
 
-<Puzzle Title="Puzzle 12"
-InputFilePattern="puzzle12"
+<Puzzle Year="2025" Title="Puzzle 10"
+InputFilePattern="puzzle10"
 OnClickcPart1="OnClickPart1"
 OnClickcPart2="OnClickPart2"
 DelayTime="@TimeSpan.FromSeconds(.001)"
@@ -26,18 +26,17 @@ TypeHandlers="@TypeHandlers">
     {
         if (p.Input is not null)
         {
-            var helper = new Puzzle12er(p.Input);
+            var helper = new Puzzle10er(p.Input);
 
-            var stuff = new List<string>();
-            foreach (var region in helper.GetRegionsThatCanFitPresents())
+            List<TurnedOnResult> res = [];
+            foreach (var machineRes in Puzzle10er.TurnThemOn(helper.Machines))
             {
-                stuff.Add(region);
-                yield return region;
+                res.Add(machineRes);
+                yield return machineRes;
             }
-
-            var answer = stuff.Count;
-                         p.Result1 = answer;
-            yield return p.Result1Str = $"Paths: {answer}\n{string.Join("\n\n", stuff)}";
+            var answer = res.Sum(r => r.BestSolution.StepsSoFar.Count);
+            p.Result1 = answer;
+            yield return p.Result1Str = $"Sum: {answer}\n{JsonSerializer.Serialize(res)}";
         }
     }
 
@@ -45,18 +44,17 @@ TypeHandlers="@TypeHandlers">
     {
         if (p.Input is not null)
         { 
-            var helper = new Puzzle12er(p.Input);
+            var helper = new Puzzle10er(p.Input);
 
-            var stuff = new List<string>();
-            foreach (var region in helper.GetRegionsThatCanFitPresents())
+            List<TurnedOnResult2> res = [];
+            foreach (var machineRes in helper.Machines.SelectMany(Puzzle10er.TurnOn2))
             {
-                stuff.Add(region);
-                yield return region;
+                res.Add(machineRes);
+                yield return machineRes;
             }
-
-            var answer = stuff.Count;
+            var answer = res.Sum(r => r.Evaluation);
                          p.Result2 = answer;
-            yield return p.Result2Str = $"Paths: {answer}";
+            yield return p.Result2Str = $"Sum: {answer}\n{JsonSerializer.Serialize(res)}";
         }
     }
 
