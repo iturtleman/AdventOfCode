@@ -1,7 +1,7 @@
 namespace AdventOfCode2026.Tests.Puzzles;
 
 using System.Text;
-using Newtonsoft.Json;
+using System.Text.Json;
 using UI.Components.Layout;
 using UI.Components.Pages;
 
@@ -11,21 +11,24 @@ public class Puzzle1Tests
     [TestMethod]
     [DataRow("puzzle01_1Exampleinput", 186276, 76, 57, 43)]
     [DataRow("puzzle01input", 936063)]
-    public async Task TestFindStuff_1(string input, int expected, int[] individualVals)
+    public async Task TestFindStuff_1(string input, int expected, params int[] individualVals)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
         using var streamReader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
 
         var inputStr = (await streamReader.ReadToEndAsync());
 
-        var groups = input.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+        var groups = inputStr.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
             .Select(long.Parse)
             .GroupBy(a => a)
             .OrderByDescending(a => a.Count())
+            .ThenByDescending(a=>a.Key)
             .ToDictionary(grp => grp.Key, grp => grp.Count());
 
-        CollectionAssert.AreEqual(individualVals, groups.Values.Take(3).ToArray());
-        Assert.AreEqual(expected, groups.Values.Take(3).Aggregate((a, b) => a * b));
+        var context = JsonSerializer.Serialize(new { groups });
+
+        CollectionAssert.AreEquivalent(individualVals, groups.Take(3).Select(a=>a.Key).ToArray(), context);
+        Assert.AreEqual(expected, groups.Values.Take(3).Aggregate((a, b) => a * b), context);
     }
 
     [TestMethod]
