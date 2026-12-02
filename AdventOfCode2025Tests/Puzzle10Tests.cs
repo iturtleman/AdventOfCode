@@ -11,6 +11,7 @@ public class Puzzle10Tests
     [TestMethod]
     [DataRow("puzzle10_1Exampleinput", 33)]
     [DataRow("puzzle10input", 33)]
+    [Timeout(30*1000)]
     public async Task Part2(string input, int expected)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");

@@ -89,7 +89,7 @@ public class Puzzle10er
 
     public static IEnumerable<TurnedOnResult2> TurnOn2(Machine machine)
     {
-        var ctx = new Context();
+        using var ctx = new Context();
         var opt = ctx.MkOptimize();
         var buttons = machine.Buttons
             .Select(b => ctx.MkIntConst($"button_{b}"))
