@@ -9,7 +9,7 @@ OnClickcPart1="OnClickPart1"
 OnClickcPart2="OnClickPart2"
 DelayTime="@TimeSpan.FromSeconds(.001)"
 MaxRunTime="@TimeSpan.FromMinutes(10)"
-StepsToRunAtATime = "100000"
+StepsToRunAtATime="100000"
 TypeHandlers="@TypeHandlers">
     <div>
     </div>
@@ -17,6 +17,7 @@ TypeHandlers="@TypeHandlers">
 
 @code
 {
+
     public Dictionary<Type, Func<Puzzle, object, object>> TypeHandlers { get; set; } = new()
     {
 
@@ -36,14 +37,15 @@ TypeHandlers="@TypeHandlers">
             }
             var answer = res.Sum(r => r.BestSolution.StepsSoFar.Count);
             p.Result1 = answer;
-            yield return p.Result1Str = $"Sum: {answer}\n{JsonSerializer.Serialize(res)}";
+            yield return p.Result1Str = $"Sum: {answer}";
+            p.DebugInfo1 = JsonSerializer.Serialize(res);
         }
     }
 
     public IEnumerable<object> OnClickPart2(Puzzle p)
     {
         if (p.Input is not null)
-        { 
+        {
             var helper = new Puzzle10er(p.Input);
 
             List<TurnedOnResult2> res = [];
@@ -53,8 +55,11 @@ TypeHandlers="@TypeHandlers">
                 yield return machineRes;
             }
             var answer = res.Sum(r => r.Evaluation);
-                         p.Result2 = answer;
-            yield return p.Result2Str = $"Sum: {answer}\n{JsonSerializer.Serialize(res)}";
+            p.Result2 = answer;
+
+            yield return p.Result2Str = $"Sum: {answer}";
+
+            p.DebugInfo2 = JsonSerializer.Serialize(res);
         }
     }
 

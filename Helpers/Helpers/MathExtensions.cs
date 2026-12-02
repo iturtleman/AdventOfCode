@@ -20,4 +20,11 @@ public static class MathExtensions
     {
         return (a / GCF(a, b)) * b;
     }
+
+    /// <summary>
+    /// C#'s % can be negative (-18 % 100 == -18), so add m and wrap again to land in 0..m-1.
+    /// </summary>
+    public static T Mod<T>(T value, T modulus) where T : INumber<T>
+        => ((value % modulus) + modulus) % modulus;
+
 }

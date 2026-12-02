@@ -69,12 +69,12 @@ public class Puzzle2Tests
     [DataRow("puzzle02input.txt", 22062284697)]
     public async Task Problem(string filename, long expected)
     {
-        var file = typeof(MapDistanceChecker).Assembly.GetManifestResourceNames()
+        var file = typeof(IdRangeCheckerChecker).Assembly.GetManifestResourceNames()
             .Where(a => a.Contains(filename, StringComparison.InvariantCultureIgnoreCase))
             .OrderBy(a => a.Replace(filename, string.Empty))
             .ToList()
             .First();
-        var input = await typeof(MapDistanceChecker).Assembly.GetManifestResourceStringAsync(file);
+        var input = await typeof(IdRangeCheckerChecker).Assembly.GetManifestResourceStringAsync(file);
         var lines = input.Split(['\r', '\n', ','], StringSplitOptions.RemoveEmptyEntries);
         var idRanges = lines
             .Select(IdRangeCheckerChecker.ParseLinePart1)
@@ -96,12 +96,12 @@ public class Puzzle2Tests
     [DataRow("puzzle02input.txt", 46666175279)]
     public async Task ProblemPart2(string filename, long expected)
     {
-        var file = typeof(MapDistanceChecker).Assembly.GetManifestResourceNames()
+        var file = typeof(IdRangeCheckerChecker).Assembly.GetManifestResourceNames()
             .Where(a => a.Contains(filename, StringComparison.InvariantCultureIgnoreCase))
             .OrderBy(a => a.Replace(filename, string.Empty))
             .ToList()
             .First();
-        var input = await typeof(MapDistanceChecker).Assembly.GetManifestResourceStringAsync(file);
+        var input = await typeof(IdRangeCheckerChecker).Assembly.GetManifestResourceStringAsync(file);
         var lines = input.Split(['\r', '\n', ','], StringSplitOptions.RemoveEmptyEntries);
         var idRanges = lines
             .Select(IdRangeCheckerChecker.ParseLinePart1)

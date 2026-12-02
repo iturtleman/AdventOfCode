@@ -4,8 +4,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Numerics;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Microsoft.Z3;
 
 public class Puzzle10er
@@ -34,65 +36,102 @@ public class Puzzle10er
             .Select(a => TurnOn(a, part2));
     }
 
+    /// <summary>
+    /// Fewest button presses that turn the machine on.
+    /// Part 1: lights must match <see cref="Machine.TargetIndicator"/>.
+    /// Part 2: joltage counters must match <see cref="Machine.TargetJoltages"/>.
+    /// <see cref="TurnOnSteps.StepsSoFar"/> lists every press (a button pressed 3 times appears 3 times),
+    /// so its Count is the answer, and <see cref="TurnOnSteps.Machine"/> shows the state those presses reach.
+    /// </summary>
     public static TurnedOnResult TurnOn(Machine machine, bool part2 = false)
     {
-        var priorityQueue = new PriorityQueue<TurnOnSteps, long>([(new TurnOnSteps { Machine = machine, StepsSoFar = [], }, 1L)]);
-        while (priorityQueue.Count > 0)
-        {
-            var curr = priorityQueue.Dequeue();
-
-            foreach (var b in machine.Buttons)
-            {
-                var step = curr with
-                {
-                    Machine = curr.Machine with
-                    {
-                        Inidcators = Click(curr, b),
-                        CurrentJoltages = ClickJoltage(curr, b),
-                    },
-                    StepsSoFar = [.. curr.StepsSoFar, b],
-                };
-
-                if (!part2)
-                {
-                    // see if pressing this button puts us at our target
-                    if (step.Machine.IsTurnedOn)
-                    {
-                        return new TurnedOnResult { BestSolution = step };
-                    }
-
-                    // do not infinitely recurse 
-                    if (step.Machine.Inidcators != 0)
-                    {
-                        priorityQueue.Enqueue(step, step.StepsSoFar.Count);
-                    }
-                }
-                else
-                {
-                    // see if pressing this button puts us at our target
-                    if (step.Machine.IsTurnedOnShockingly)
-                    {
-                        return new TurnedOnResult { BestSolution = step };
-                    }
-
-                    // do not infinitely recurse 
-                    var impossible = step.Machine.CannotJoltUpMore;
-                    if (!impossible)
-                    {
-                        priorityQueue.Enqueue(step, step.StepsSoFar.Count);
-                    }
-                }
-            }
-        }
-        throw new Exception($"Unreachable");
+        return part2 ? TurnOnJoltage(machine) : TurnOnLights(machine);
     }
 
-    public static IEnumerable<TurnedOnResult2> TurnOn2(Machine machine)
+    /// <summary>
+    /// Part 1: pressing a button twice cancels out (XOR), so each button is pressed 0 or 1 times.
+    /// Try every subset of buttons and keep the smallest whose XOR equals the target.
+    /// </summary>
+    private static TurnedOnResult TurnOnLights(Machine machine)
     {
-        var ctx = new Context();
+        var buttonMasks = machine.Buttons
+            .Select(b => b.Activations.Aggregate(0L, (m, i) => m | (1L << i)))
+            .ToArray();
+
+        var bestSubset = -1;
+        var bestCount = int.MaxValue;
+        for (var subset = 0; subset < 1 << buttonMasks.Length; subset++)
+        {
+            var count = BitOperations.PopCount((uint)subset);
+            if (count >= bestCount) continue; // can't beat what we already have
+
+            var lights = 0L;
+            for (var i = 0; i < buttonMasks.Length; i++)
+            {
+                if ((subset & (1 << i)) != 0)
+                {
+                    lights ^= buttonMasks[i];
+                }
+            }
+
+            if (lights == machine.TargetIndicator)
+            {
+                bestSubset = subset;
+                bestCount = count;
+            }
+        }
+
+        if (bestSubset < 0)
+        {
+            throw new InvalidOperationException($"No combination of buttons turns on {machine}");
+        }
+
+        // bit i of bestSubset set → button i pressed once
+        var pressesPerButton = machine.Buttons.Select((_, i) => (bestSubset >> i) & 1).ToArray();
+        return ToResult(machine, pressesPerButton);
+    }
+
+    /// <summary>
+    /// Part 2: presses add up, so this is an integer linear program — find non-negative press counts
+    /// per button so each counter's presses sum to its target, minimising total presses. Z3 solves it.
+    /// </summary>
+    private static TurnedOnResult TurnOnJoltage(Machine machine)
+    {
+        var pressesPerButton = SolveJoltage(machine, out _);
+        return ToResult(machine, pressesPerButton);
+    }
+
+    /// <summary>
+    /// Expand per-button press counts into the list of presses, and record the lights/joltages they produce.
+    /// </summary>
+    private static TurnedOnResult ToResult(Machine machine, int[] pressesPerButton)
+    {
+        var steps = machine.Buttons
+            .SelectMany((button, i) => Enumerable.Repeat(button, pressesPerButton[i]))
+            .ToList();
+
+        var lights = steps.Aggregate(0L, (acc, button) => button.Aggregate(acc, (m, i) => m ^ (1L << i)));
+        var joltages = machine.TargetJoltages
+            .Select((_, j) => (long)steps.Count(button => button.Contains(j)))
+            .ToList();
+
+        return new TurnedOnResult
+        {
+            BestSolution = new TurnOnSteps
+            {
+                StepsSoFar = steps,
+                Machine = machine with { Inidcators = lights, CurrentJoltages = joltages },
+            },
+        };
+    }
+
+    /// <summary>Minimum presses per button (indexed like <see cref="Machine.Buttons"/>) for the joltage targets.</summary>
+    private static int[] SolveJoltage(Machine machine, out string model)
+    {
+        using var ctx = new Context();
         var opt = ctx.MkOptimize();
         var buttons = machine.Buttons
-            .Select(b => ctx.MkIntConst($"button_{b}"))
+            .Select((b, i) => ctx.MkIntConst($"button_{i}_{b}")) // index keeps names unique if two buttons match
             .ToList();
 
         foreach (var buttonCtx in buttons)
@@ -133,18 +172,25 @@ public class Puzzle10er
             throw new Exception($"Z3 could not find solution [status: {status}].");
         }
 
+        model = opt.ToString()!;
+        return [.. buttons.Select(b => ((IntNum)opt.Model.Evaluate(b)).Int)];
+    }
+
+    public static IEnumerable<TurnedOnResult2> TurnOn2(Machine machine)
+    {
+        var pressesPerButton = SolveJoltage(machine, out var model);
+
         yield return new TurnedOnResult2
         {
-            Context = opt.ToString()!,
+            Context = model,
             Evaluation = 0,
         };
 
-        foreach (var evalRes in buttons
-            .Select(b => ((IntNum)opt.Model.Evaluate(b)).Int))
+        foreach (var evalRes in pressesPerButton)
         {
             yield return new TurnedOnResult2
             {
-                Context = opt.ToString()!,
+                Context = model,
                 Evaluation = evalRes,
             };
         }

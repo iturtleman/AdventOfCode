@@ -11,8 +11,8 @@ public class Puzzle4Tests
 {
 
     [TestMethod]
-    [DataRow("puzzle04_1Exampleinput", 18)]
-    [DataRow("puzzle04input", 2390)]
+    [DataRow("puzzle04_1Exampleinput", 13)]
+    [DataRow("puzzle04input", 1428)]
     public async Task Part1(string input, int expected)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
@@ -34,8 +34,8 @@ public class Puzzle4Tests
     }
 
     [TestMethod]
-    [DataRow("puzzle04_1Exampleinput", 9)]
-    [DataRow("puzzle04input", 1809)]
+    [DataRow("puzzle04_1Exampleinput", 43)]
+    [DataRow("puzzle04input", 8936)]
     public async Task Part2(string input, int expected)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
