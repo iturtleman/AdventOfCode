@@ -1,0 +1,140 @@
+﻿@page "/puzzle-2"
+@using AdventOfCode2025
+@using System.Text.Json
+@using AdventOfCode2025.Helpers
+@using UI.Components.Layout
+
+<Puzzle Title="Puzzle 2"
+InputFilePattern="puzzle02"
+StepsToRunAtATime = "1000"
+OnClickcPart1="OnClickPart1"
+OnClickcPart2="OnClickPart2">
+    <div>
+        @if (Steps1 is not null)
+        {
+            <div style="max-height:50em;max-width:75%;overflow:auto">
+                @if (StepsVisible)
+                {
+                    <button type="button" class="collapsible active" @onclick="ToggleStepsVisible">Collapse Steps 1</button>
+                    @foreach (var step in Steps1)
+                    {
+                        <div>
+                            @JsonSerializer.Serialize(step)
+                        </div>
+                    }
+                }
+                else
+                {
+                    <button type="button" class="collapsible" @onclick="ToggleStepsVisible">Show Steps 1</button>
+                }
+            </div>
+            <div>
+            </div>
+        }
+        @if (Steps2 is not null)
+        {
+            <div style="max-height:50em;max-width:75%;overflow:auto">
+                @if (Steps2Visible)
+                {
+                    <button type="button" class="collapsible active" @onclick="ToggleSteps2Visible">Collapse Steps 2</button>
+                    @foreach (var step in Steps2)
+                    {
+                        <div>
+                            @JsonSerializer.Serialize(step)
+                        </div>
+                    }
+                }
+                else
+                {
+                    <button type="button" class="collapsible" @onclick="ToggleSteps2Visible">Show Steps 2</button>
+                }
+            </div>
+            <div>
+            </div>
+        }
+    </div>
+</Puzzle>
+
+@code
+{
+    public bool StepsVisible { get; set; }
+
+    public void ToggleStepsVisible()
+    {
+
+        StepsVisible = !StepsVisible;
+        StateHasChanged();
+    }
+    public bool Steps2Visible { get; set; }
+
+    public void ToggleSteps2Visible()
+    {
+
+        Steps2Visible = !Steps2Visible;
+        StateHasChanged();
+    }
+
+    public List<RangeIdCheckStep> Steps1 { get; private set; } = [];
+    public List<RangeIdCheckStep> Steps2 { get; private set; } = [];
+
+    public record RangeIdCheckStep
+    {
+        public required Range<long> Range { get; init; }
+        public required List<long> Invalid { get; init; }
+    }
+
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input.Split(['\r', '\n', ','], StringSplitOptions.RemoveEmptyEntries);
+            var idRanges = lines
+                .Select(IdRangeCheckerChecker.ParseLinePart1)
+                .ToList();
+
+            Steps1 = [.. idRanges
+                .AsParallel()
+                .WithDegreeOfParallelism(Environment.ProcessorCount)
+                .Select(range =>
+                {
+                    var currStep = new RangeIdCheckStep
+                        {
+                            Range = range,
+                            Invalid = IdRangeCheckerChecker.GetInvalidIds(range, l => IdRangeCheckerChecker.IdIsInvalid(l)).ToList(),
+                        };
+                    return currStep;
+                })];
+
+
+            yield return p.Result1Str = $"InvalidId sum: {Steps1.SelectMany(a=>a.Invalid).Sum()}";
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input.Split(['\r', '\n', ','], StringSplitOptions.RemoveEmptyEntries);
+            var idRanges = lines
+                .Select(IdRangeCheckerChecker.ParseLinePart1)
+                .ToList();
+
+             Steps2 = [.. idRanges
+                .AsParallel()
+                .WithDegreeOfParallelism(Environment.ProcessorCount)
+                .Select(range =>
+                {
+                    var currStep = new RangeIdCheckStep
+                        {
+                            Range = range,
+                            Invalid = IdRangeCheckerChecker.GetInvalidIds(range, IdRangeCheckerChecker.Part2).ToList(),
+                        };
+                    return currStep;
+                })];
+
+            p.Result2 = Steps2;
+
+            yield return p.Result1Str = $"InvalidId sum: {Steps2.SelectMany(a=>a.Invalid).Sum()}";
+        }
+    }
+}

@@ -1,0 +1,39 @@
+﻿@page "/puzzle-3"
+@using AdventOfCode2025
+@using System.Text.Json
+@using UI.Components.Layout
+
+<Puzzle Title="Puzzle 3"
+        InputFilePattern="puzzle03"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2" />
+
+@code
+{
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var banks = p.Input.Split(['\r', '\n',], StringSplitOptions.RemoveEmptyEntries)
+                .Select(BatteryBankJolter.BatteryBank.FromJoltReadings)
+                .ToList();
+            p.Result1 = banks.Select(a => a.HighestPowerOutputPart1).Sum();
+            p.Result1 = banks.Select(a => a.HighestPowerOutput(2)).Sum();
+
+            yield return p.Result1Str = $"{p.Result1}";
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var banks = p.Input.Split(['\r', '\n',], StringSplitOptions.RemoveEmptyEntries)
+               .Select(BatteryBankJolter.BatteryBank.FromJoltReadings)
+               .ToList();
+            p.Result2 = banks.Select(a => a.HighestPowerOutput(12)).Sum();
+
+            yield return p.Result2Str = $"{p.Result2}";
+        }
+    }
+}

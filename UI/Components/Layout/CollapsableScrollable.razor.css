@@ -1,0 +1,5 @@
+::deep .puzzle-input {
+    min-width: 100%;
+    min-height: 15em;
+    overflow: scroll;
+}

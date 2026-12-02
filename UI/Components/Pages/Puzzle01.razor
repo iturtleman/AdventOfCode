@@ -1,0 +1,129 @@
+﻿@page "/puzzle-1"
+@using AdventOfCode2025
+@using System.Text.Json
+@using AdventOfCode2025.Puzzle1
+@using UI.Components.Layout
+
+<Puzzle Title="Puzzle 1"
+        InputFilePattern="puzzle01"
+        StepsToRunAtATime = "1000"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2">
+    <div>
+        @if (Steps1 is not null)
+        {
+            <div style="max-height:50em;max-width:75%;overflow:auto">
+                @if (StepsVisible)
+                {
+                    <button type="button" class="collapsible active" @onclick="ToggleStepsVisible">Collapse Steps 1</button>
+                    @foreach (var step in Steps1)
+                    {
+                        <div>
+                            <SafeStepRender Ctx="@step" />
+                        </div>
+                    }
+                }
+                else
+                {
+                    <button type="button" class="collapsible" @onclick="ToggleStepsVisible">Show Steps 1</button>
+                }
+            </div>
+            <div>
+            </div>
+        }
+        @if (Steps2 is not null)
+        {
+            <div style="max-height:50em;max-width:75%;overflow:auto">
+                @if (Steps2Visible)
+                {
+                    <button type="button" class="collapsible active" @onclick="ToggleSteps2Visible">Collapse Steps 2</button>
+                    @foreach (var step in Steps2)
+                    {
+                        <div>
+                            <SafeStepRender Ctx="@step" IsStep2="true"/>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <button type="button" class="collapsible" @onclick="ToggleSteps2Visible">Show Steps 2</button>
+                }
+            </div>
+            <div>
+            </div>
+        }
+    </div>
+</Puzzle>
+
+@code
+{
+    public bool StepsVisible { get; set; }
+
+    public void ToggleStepsVisible()
+    {
+
+        StepsVisible = !StepsVisible;
+        StateHasChanged();
+    }
+    public bool Steps2Visible { get; set; }
+
+    public void ToggleSteps2Visible()
+    {
+
+        Steps2Visible = !Steps2Visible;
+        StateHasChanged();
+    }
+
+    public List<ZeroSafeCounterStep> Steps1 { get; private set; } = [];
+    public List<ZeroSafeCounterStep> Steps2 { get; private set; } = [];
+
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            var instructions = lines
+                .Select(ZeroSafeCounter.ParseLinePart1)
+                .ToList();
+
+            Steps1.Clear();
+            var res = ZeroSafeCounter.GetNumberOfZeroes(50, instructions);
+
+            var count = 0;
+            foreach (var instructionRes in res)
+            {
+                Steps1.Add(instructionRes);
+                p.Result1 = instructionRes;
+                if (count++ % 10000 == 0)
+                    yield return p.Result1Str = $"PasswordStep: {p.Result1}";
+            }
+
+            yield return p.Result1Str = $"Password: {Steps1.Last().NumberOfZeroes}";
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var lines = p.Input.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            var instructions = lines
+                .Select(ZeroSafeCounter.ParseLinePart1)
+                .ToList();
+
+            Steps2.Clear();
+            var res = ZeroSafeCounter.GetNumberOfZeroes(50, instructions);
+
+            var count = 0;
+            foreach (var instructionRes in res)
+            {
+                Steps2.Add(instructionRes);
+                p.Result2 = instructionRes;
+                if (count++ % 2000 == 0)
+                    yield return p.Result2Str = $"PasswordStep: {p.Result2}";
+            }
+
+            yield return p.Result2Str = $"Password: {Steps2.Last().NumberOfZeroesPart2}";
+        }
+    }
+}

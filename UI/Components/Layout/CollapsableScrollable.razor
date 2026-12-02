@@ -1,0 +1,56 @@
+﻿@using AdventOfCode2025
+@using System.Text.Json
+@using System.Diagnostics
+@attribute [StreamRendering]
+
+
+@if (@ChildContent is not null)
+{
+    <div>
+        @if (Visible)
+        {
+            <button type="button" class="collapsible active" @onclick="ToggleStepsPart">Collapse: <code  class="autoWrappingCode">@Id</code></button>
+            <div class="collapsibleContent">
+                @ChildContent
+            </div>
+        }
+        else
+        {
+            <div style="display:flex;">
+                <button type="button" class="collapsible" @onclick="ToggleStepsPart">Expand @Id WasSuccessful:@WasSuccessful</button>
+                @if (Preview is not null)
+                {
+                    <div class="collapsibleContent">
+                        <code>@Preview</code>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code
+{
+    [Parameter]
+    public string Id { get; set; }
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+    [Parameter]
+    public object? Preview { get; set; }
+
+    [Parameter]
+    public bool WasSuccessful { get; set; } = true;
+    public bool Visible { get; set; } = true;
+
+    public void ToggleStepsPart()
+    {
+        Visible = !Visible;
+        StateHasChanged();
+    }
+
+    protected override void OnInitialized()
+    {
+        Visible = WasSuccessful;
+        StateHasChanged();
+    }
+}

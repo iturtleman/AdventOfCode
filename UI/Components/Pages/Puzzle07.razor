@@ -1,0 +1,77 @@
+﻿@page "/puzzle-7"
+@using AdventOfCode2025
+@using System.Text.Json
+@using UI.Components.Layout
+@using static AdventOfCode2025.TachyonBeamer
+
+<Puzzle Title="Puzzle 7"
+InputFilePattern="puzzle07"
+OnClickcPart1="OnClickPart1"
+OnClickcPart2="OnClickPart2"
+DelayTime="@TimeSpan.FromSeconds(.001)"
+MaxRunTime="@TimeSpan.FromMinutes(10)"
+StepsToRunAtATime = "100"
+TypeHandlers="@TypeHandlers">
+    <div>
+    </div>
+</Puzzle>
+
+@code
+{
+    public Dictionary<Type, Func<Puzzle, object, object>> TypeHandlers { get; set; } = new()
+    {
+
+    };
+
+    public IEnumerable<object?> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+           var beamer = new TachyonBeamer(p.Input);
+
+            var sums = new List<long>();
+            foreach (var item in beamer.Part1())
+            {
+                yield return  item;
+            }
+
+            p.Result1 = beamer.Splits.Count;
+            yield return p.Result1Str = $"Total sum: {beamer.Splits.Count}";//, {JsonSerializer.Serialize(sums)}";
+        }
+    }
+
+    public IEnumerable<object> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+           var beamer = new TachyonBeamer(p.Input);
+            p.Result2 = beamer.Part2();
+            yield return p.Result2Str = $"Total sum: {beamer.Part2()}";//, {JsonSerializer.Serialize(sums)}";
+        }
+    }
+
+    public void ToggleStepsPart1()
+    {
+        StepsPart1Visible = !StepsPart1Visible;
+        StateHasChanged();
+
+    }
+    public bool StepsPart1Visible { get; set; }
+
+    public void ToggleStepsPart2()
+    {
+        StepsPart2Visible = !StepsPart2Visible;
+        StateHasChanged();
+
+    }
+    public bool StepsPart2Visible { get; set; }
+
+
+    public void ToggleShowFailures()
+    {
+        ShowFailures = !ShowFailures;
+        StateHasChanged();
+
+    }
+    public bool ShowFailures { get; set; }
+}

@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UI", "UI\UI.csproj", "{20467D39-BA7A-4177-B489-C5FE315A860B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventOfCode2025", "src\AdventOfCode2025.csproj", "{623CC9C8-9D5D-49B2-B4B7-717A4779AD6F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventOfCode2025.Tests", "test\AdventOfCode2025.Tests.csproj", "{640EA974-8B74-408C-ABF3-670BA48BEBB6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{20467D39-BA7A-4177-B489-C5FE315A860B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{20467D39-BA7A-4177-B489-C5FE315A860B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{20467D39-BA7A-4177-B489-C5FE315A860B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{20467D39-BA7A-4177-B489-C5FE315A860B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{623CC9C8-9D5D-49B2-B4B7-717A4779AD6F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{623CC9C8-9D5D-49B2-B4B7-717A4779AD6F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{623CC9C8-9D5D-49B2-B4B7-717A4779AD6F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{623CC9C8-9D5D-49B2-B4B7-717A4779AD6F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{640EA974-8B74-408C-ABF3-670BA48BEBB6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{640EA974-8B74-408C-ABF3-670BA48BEBB6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{640EA974-8B74-408C-ABF3-670BA48BEBB6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{640EA974-8B74-408C-ABF3-670BA48BEBB6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

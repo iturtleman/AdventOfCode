@@ -1,0 +1,43 @@
+﻿@page "/listRazorPages"
+@using Microsoft.AspNetCore.Mvc.RazorPages
+@using Microsoft.AspNetCore.Routing
+@using System.Reflection
+@using System.Text.RegularExpressions
+@inject EndpointDataSource EndpointsDataSource
+
+@if (EndpointsDataSource is not null)
+{
+    <nav class="flex-column">
+        @foreach (var name in GetRoutableComponents()
+       .Where(a => a?.Contains(Containsfilter) ?? false))
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link"
+                         href="@Regex.Replace(name, @"(\B[A-Z]|\d+)", "-$1").ToLower()">
+                    @Regex.Replace(name, @"(\B[A-Z]|\d+)", " $1")
+                </NavLink>
+            </div>
+        }
+    </nav>
+}
+else
+{
+    <p><em>Loading...</em></p>
+}
+
+@code
+{
+    [Parameter]
+    public string Containsfilter { get; set; } = "Puzzle";
+
+    public static IEnumerable<string> GetRoutableComponents() =>
+        Assembly.GetExecutingAssembly()
+            .ExportedTypes
+            .Where(t => t.IsSubclassOf(typeof(ComponentBase)))
+            .Where(c => c.GetCustomAttributes(inherit: true)
+                         .OfType<RouteAttribute>()
+                         .Any())
+            .Where(c => c.Name != "Home" && c.Name != "Error" && Regex.IsMatch(c.Name, @"puzzle\d+", RegexOptions.IgnoreCase))
+            .OrderBy(o => o.Name)
+            .Select(c => c.Name);
+}

@@ -1,0 +1,35 @@
+﻿@using AdventOfCode2025
+@using System.Text.Json
+
+<div class="collapsibleContent" style="display: flex;flex-direction: row;padding: 0.1em">
+    <div style="margin:1em;">
+        NumberOfZeroes: <code style="display:inline-flex">
+            @if (!IsStep2)
+            {
+                @Ctx.NumberOfZeroes
+            }
+            else
+            {
+                @Ctx.NumberOfZeroesPart2
+            }
+        </code>
+    </div>
+    @if (Ctx.CurrInstruction is not null)
+    {
+        <div style="margin:1em;">
+            @Ctx.CurrInstruction.Direction.ToString()@Ctx.CurrInstruction.Quantity
+        </div>
+    }
+    <div style="margin:1em;">
+        CurrentPosition: @Ctx.CurrentPosition
+    </div>
+</div>
+
+@code
+{
+    [Parameter]
+    public AdventOfCode2025.Puzzle1.ZeroSafeCounterStep Ctx { get; set; } = null!;
+
+    [Parameter]
+    public bool IsStep2 { get; set; } = false;
+}

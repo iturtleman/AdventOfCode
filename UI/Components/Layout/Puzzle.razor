@@ -1,0 +1,245 @@
+﻿@using AdventOfCode2025
+@using System.Text.Json
+@using System.Diagnostics
+@using AdventOfCode2025.Helpers
+@attribute [StreamRendering]
+
+<PageTitle>@Title</PageTitle>
+
+<div>
+    <div>
+        <InputSelect @bind-Value="InputFile" @bind-Value:after="LoadFile">
+            @foreach (var file in Inputs)
+            {
+                <option value="@file">@file</option>
+            }
+        </InputSelect>
+    </div>
+    <div>
+        <button @onclick="CalculateResultNoDebug">CalculateNoDebug</button>
+        <button @onclick="CalculateResultDebug">Calculate</button>
+        <button @onclick="ToggleDebugVisble">Toggle Debug</button>
+    </div>
+    <div>
+        <InputTextArea class="puzzle-input" @bind-Value="@Input" wrap="off" />
+    </div>
+
+    <div>
+        <div>
+            Part 1: <code class="autoWrappingCode">@Result1Str</code>
+        </div>
+        <div>
+            Step Took: @JsonSerializer.Serialize(TimeTaken1Step)
+        </div>
+        <div>
+            Took: @JsonSerializer.Serialize(TimeTaken1)
+        </div>
+    </div>
+    @if (DebugVisble && DebugInfo1 is not null)
+    {
+        <div>
+            -------------------------------------------------------------------------------------------------------------------------------
+        </div>
+        <div>
+            Debug 1: <code class="autoWrappingCode">@DebugInfo1</code>
+        </div>
+    }
+    <div>
+        <div>
+            Part 2: <code class="autoWrappingCode">@Result2Str</code>
+        </div>
+        <div>
+            Step Took: @JsonSerializer.Serialize(TimeTaken2Step)
+        </div>
+        <div>
+            Took: @JsonSerializer.Serialize(TimeTaken2)
+        </div>
+    </div>
+    @if (DebugVisble && DebugInfo2 is not null)
+    {
+        <div>
+            -------------------------------------------------------------------------------------------------------------------------------
+        </div>
+        <div>
+            Debug 2: <code class="autoWrappingCode">@DebugInfo2</code>
+        </div>
+    }
+</div>
+@if (DebugVisble)
+{
+    <div>@ChildContent</div>
+}
+
+@code
+{
+    [Parameter]
+    public TimeSpan DelayTime { get; set; } = TimeSpan.FromSeconds(1);
+    [Parameter]
+    public int StepsToRunAtATime { get; set; } = 100;
+    [Parameter]
+    public TimeSpan MaxRunTime { get; set; } = TimeSpan.FromSeconds(System.Diagnostics.Debugger.IsAttached ? 60 * 2 : 30);
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string InputFilePattern { get; set; } = null!;
+
+    [Parameter]
+    public string Title { get; set; } = null!;
+
+    [Parameter]
+    public Func<Puzzle, IEnumerable<object>> OnClickcPart1 { get; set; } = null!;
+    [Parameter]
+    public Func<Puzzle, IEnumerable<object>> OnClickcPart2 { get; set; } = null!;
+
+    [Parameter]
+    public Dictionary<Type, Func<Puzzle, object, object>> TypeHandlers { get; set; } = new();
+
+    public IReadOnlyCollection<string> Inputs { get; set; } = null!;
+
+    public string? InputFile { get; set; }
+    public string? Input { get; set; }
+
+    public object? Result1 { get; set; }
+    public string? Result1Str { get; set; }
+    public TimeSpan? TimeTaken1 { get; set; }
+    public TimeSpan? TimeTaken1Step { get; set; }
+    public object? DebugInfo1 { get; set; }
+
+    public object? Result2 { get; set; }
+    public string? Result2Str { get; set; }
+    public TimeSpan? TimeTaken2 { get; set; }
+    public TimeSpan? TimeTaken2Step { get; set; }
+    public object? DebugInfo2 { get; set; }
+
+    public void ToggleDebugVisble()
+    {
+        DebugVisble = !DebugVisble;
+        StateHasChanged();
+
+    }
+    public bool DebugVisble { get; set; }
+
+    public async Task CalculateResult(bool debug)
+    {
+        DebugVisble = debug;
+        var cts = new CancellationTokenSource(MaxRunTime);
+        var sw1 = Stopwatch.StartNew();
+        int i = 0;
+        try
+        {
+            var sw1Step = Stopwatch.StartNew();
+            foreach (var step in OnClickcPart1(this))
+            {
+                if (Result1Str is not null)
+                {
+                    sw1Step.Stop();
+                    TimeTaken1 = sw1.Elapsed;
+                    TimeTaken1Step = sw1Step.Elapsed;
+                    StateHasChanged();
+                    await Task.Delay(DelayTime, cts.Token);
+                }
+                if (DebugVisble && (i++ % StepsToRunAtATime == 0))
+                {
+                    if (TypeHandlers.TryGetValue(step.GetType(), out var a1))
+                    {
+                        a1.Invoke(this, step);
+                    }
+                    else if (DebugVisble && (i++ % StepsToRunAtATime == 0))
+                    {
+                        DebugInfo1 = step.ToString();
+                        StateHasChanged();
+                        await Task.Delay(DelayTime, cts.Token);
+                    }
+                }
+            }
+
+            sw1.Stop();
+            StateHasChanged();
+        }
+        catch (Exception e)
+        {
+            Result1Str = $"{e.Message}\n{e.StackTrace}";
+        }
+        finally
+        {
+            sw1.Stop();
+            TimeTaken1 = sw1.Elapsed;
+            StateHasChanged();
+            await Task.Yield();
+        }
+
+        var sw2 = Stopwatch.StartNew();
+        try
+        {
+            var started = DateTimeOffset.UtcNow;
+            foreach (var step in OnClickcPart2(this))
+            {
+                if (DebugVisble && (i++ % StepsToRunAtATime == 0))
+                {
+                    if (TypeHandlers.TryGetValue(step.GetType(), out var a2))
+                    {
+                        a2.Invoke(this, step);
+                    }
+                    else
+                    {
+                        DebugInfo2 = step.ToString();
+                        TimeTaken2 = sw1.Elapsed;
+                        TimeTaken2Step = TimeSpan.FromSeconds((DateTimeOffset.UtcNow - started).TotalSeconds);
+                        StateHasChanged();
+                        await Task.Delay(DelayTime, cts.Token);
+                        started = DateTimeOffset.UtcNow;
+                    }
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Result2Str = $"{e.Message}\n{e.StackTrace}";
+        }
+        finally
+        {
+            sw2.Stop();
+            TimeTaken2 = sw2.Elapsed;
+            StateHasChanged();
+        }
+    }
+    public Task CalculateResultDebug()
+    {
+        return CalculateResult(true);
+    }
+    public Task CalculateResultNoDebug()
+    {
+        this.DelayTime = TimeSpan.Zero;
+        return CalculateResult(false);
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        var inputFilePattern = InputFilePattern;
+        Inputs = typeof(MapDistanceChecker).Assembly.GetManifestResourceNames()
+            .Where(a => a.Contains(inputFilePattern, StringComparison.InvariantCultureIgnoreCase))
+            .OrderBy(a => a.Replace(inputFilePattern, string.Empty))
+            .ToList();
+        if (!Inputs.Any())
+        {
+            Result1Str = $"All resource names: {JsonSerializer.Serialize(typeof(MapDistanceChecker).Assembly.GetManifestResourceNames())}";
+        }
+        else
+        {
+            InputFile = Inputs.First();
+            Input = await typeof(MapDistanceChecker).Assembly.GetManifestResourceStringAsync(InputFile);
+        }
+    }
+
+    protected async Task LoadFile()
+    {
+        if (InputFile is not null)
+        {
+            Input = await typeof(MapDistanceChecker).Assembly.GetManifestResourceStringAsync(InputFile);
+        }
+
+        StateHasChanged();
+    }
+}

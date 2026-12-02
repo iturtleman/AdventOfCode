@@ -1,0 +1,29 @@
+﻿@using AdventOfCode2025
+@using System.Text.Json
+
+<div class="collapsibleContent" style="display: flex;flex-direction: row;padding: 0.1em">
+    <div style="margin:1em;">
+        @nameof(Ctx.CountRollsNearbly): <code style="display:inline-flex">@Ctx.CountRollsNearbly</code>
+    </div>
+    <div style="margin:1em;">
+        Start: (@Ctx.Start.Position.X, @Ctx.Start.Position.Y)
+    </div>
+    <div style="margin:1em;">
+        Curr: (@Ctx.Current.Position.X, @Ctx.Current.Position.Y) <code style="display:inline-flex">@Ctx.Current.Value</code>
+    </div>
+    <div style="margin:1em;">
+        Visited:
+        <div style="overflow:scroll;max-height:10em;display:inline-flex">
+            @foreach (var visited in @Ctx.Visited)
+            {
+                <div>(@visited.X, @visited.Y)</div>
+            }
+        </div>
+    </div>
+</div>
+
+@code
+{
+    [Parameter]
+    public AdventOfCode2025.PaperRollCheker.MovableRollContext Ctx { get; set; } = null!;
+}
