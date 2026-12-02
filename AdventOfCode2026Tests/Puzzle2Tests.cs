@@ -41,8 +41,27 @@ public class Puzzle2Tests
     }
 
     [TestMethod]
-    [DataRow("puzzle02_1Exampleinput", 0L)]
-    [DataRow("puzzle02input", 0L)]
+    [DataRow("rybryb", 32, "rrbbyy")]
+    [DataRow("vrvbvg", 33, "rvvvbg")]
+    [DataRow("groovyyoyo", 55, "")]
+    [DataRow("roygbvroygbvroygbv", 103, "")]
+    public void Part2Examples(string input, int expected, string rearranged)
+    {
+        var p = new Puzzle { Input = input };
+
+        var run = new Puzzle02().OnClickPart2(p).ToList();
+
+        var result = (Puzzle2Result)p.DebugInfo2!;
+        Assert.AreEqual((long)expected, p.Result2, result.ToString());
+        if (rearranged.Length > 0)
+        {
+            Assert.AreEqual(rearranged, result.Program, result.ToString());
+        }
+    }
+
+    [TestMethod]
+    [DataRow("puzzle02_1Exampleinput", 25L)]
+    [DataRow("puzzle02input", 6007L)]
     public async Task Part2(string input, long expected)
     {
         var p = new Puzzle { Input = await ReadInput(input) };
