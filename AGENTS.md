@@ -6,7 +6,7 @@ Advent of Code solutions for several years in one .NET 8 solution (`AdventOfCode
 
 - `AdventOfCode{YYYY}/` — logic per year. `Puzzle{NN}/` folders (zero-padded day). Inputs in `Data/`, embedded via `<EmbeddedResource Include="Data/**/*" />`.
 - `AdventOfCode{YYYY}Tests/` — MSTest, project `AdventOfCode{YYYY}.Tests.csproj`. References `UI` and `TestHelpers`; embeds `../AdventOfCode{YYYY}/Data/**/*`.
-- `Helpers/` — shared, namespace `AdventOfCode.Helpers` (`Grid`, `Position`, `Range`, `MathExtensions.Mod`, …). Used by 2025+. 2024 has its own copies in `AdventOfCode2024/Helpers/` (namespace `AdventOfCode2024`); don't mix them.
+- `Helpers/` — shared, namespace `AdventOfCode.Helpers` (`Grid`, `Position`, `Range`, `MathExtensions.Mod`, …). Used by every year; add new shared helpers here rather than copying them into a year project.
 - `TestHelpers/` — `Assembly.GetStream(name)` (suffix match on resource name), JSON comparison helpers. Global using `AdventOfCode.TestHelpers` in every test project.
 - `UI/` — pages in `UI/Components/Pages/Year{YYYY}/Puzzle{NN}.razor`. `UI.csproj` auto-references every `../**/*.csproj` except `UI`, `*Tests`, `TestHelpers`.
 

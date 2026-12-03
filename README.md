@@ -20,7 +20,7 @@ dotnet test AdventOfCode2026Tests  # one year's tests
 | `TestHelpers/` | Test-only helpers: `Assembly.GetStream("puzzle01input.txt")` to read an embedded input, JSON comparison helpers. |
 | `UI/` | Blazor Server app. Pages live in `UI/Components/Pages/Year{YYYY}/`. |
 
-2025 and 2026 use the shared `Helpers` project. 2024 predates it and keeps its own copies in `AdventOfCode2024/Helpers/` (namespace `AdventOfCode2024`).
+Every year uses the shared `Helpers` project. Add new shared helpers there rather than copying them into a year project.
 
 ### How the pieces find each other
 

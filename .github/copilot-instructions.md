@@ -15,7 +15,7 @@ Follow 2026 Puzzle 2 as the reference for each file:
 
 - Pure functional style whenever possible: static functions whose result depends only on their parameters; no fields or class-level state; pass data as arguments and return new immutable values; prefer LINQ method syntax (`.Select`/`.Where`/`.SelectMany`) to mutable loops, never query syntax (`from … select`); expression-bodied (`=>`) methods only up to 5 lines, otherwise a `{ … }` block body (lambdas inside LINQ are fine); `?:` conditionals put the condition on its own line and start `?` and `:` on new indented lines; write `/// <summary>` doc comments on multiple lines (opening tag, text, closing tag each on their own line); prefer positive boolean checks (`a == b`, `IsX(…)`) over negated ones, swapping branches as needed. Mutable locals only inside one function for hot-loop performance.
 
-- 2025+ use shared `Helpers` (`AdventOfCode.Helpers`); 2024 has its own helpers in namespace `AdventOfCode2024`.
+- Every year uses the shared `Helpers` project (`AdventOfCode.Helpers`); add helpers there instead of copying them into a year.
 - Match int/long types in `Assert.AreEqual`; use `Enum.Parse<T>(c.ToString())` not `(T)c`; use `MathExtensions.Mod` for wrap-around.
 - Keep `Result1Str`/`Result2Str` short; put detail in `DebugInfo1`/`DebugInfo2`.
 - If DLLs are locked by Visual Studio or the running UI, build/test with `-o <temp dir>`.

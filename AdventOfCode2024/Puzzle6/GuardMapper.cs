@@ -257,57 +257,57 @@ public class GuardMapper
     public static HashSet<Position<int>> FindLoopBlocks(Grid<char> grid, GuardMoveVector guard)
     {
         var room = new Room(ToWalls(grid), grid.Rows, grid.Cols);
-        var turnsSeen = new int[room.Walls.Length * 4];
-        var tried = new HashSet<int> { room.Index(guard.Position.X, guard.Position.Y) };
+        var turnsSeen = new int[room.Walls.Length * PossibleDirections];
+        var tried = new HashSet<int> { room.Index(guard.Position) };
         var blocks = new HashSet<Position<int>>();
-        var (x, y, dir) = (guard.Position.X, guard.Position.Y, (int)guard.Direction);
+        var (at, dir) = (guard.Position, GuardMap[guard.Direction]);
         var run = 0;
 
-        while (room.InBounds(x + Dx[dir], y + Dy[dir]))
+        while (room.InBounds(at + dir))
         {
-            var next = room.Index(x + Dx[dir], y + Dy[dir]);
-            if (room.Walls[next])
+            var next = at + dir;
+            if (room.IsWall(next))
             {
-                dir = TurnClockwise(dir);
+                dir = dir.TurnClockwise();
                 continue;
             }
 
             // First visit to this cell: try blocking it. Each attempt gets a new run number, so turnsSeen never needs clearing.
-            if (tried.Add(next) && Loops(room, x, y, dir, next, turnsSeen, ++run))
+            if (tried.Add(room.Index(next)) && Loops(room, at, dir, room.Index(next), turnsSeen, ++run))
             {
-                blocks.Add(new Position<int>(x + Dx[dir], y + Dy[dir]));
+                blocks.Add(next);
             }
 
-            (x, y) = (x + Dx[dir], y + Dy[dir]);
+            at = next;
         }
 
         return blocks;
     }
 
     /// <summary>
-    /// Walk from (<paramref name="x"/>, <paramref name="y"/>) facing <paramref name="dir"/> with an extra obstacle at
-    /// <paramref name="block"/>. True when the guard turns at the same cell, facing the same way, twice (a loop);
+    /// Walk from <paramref name="at"/> in direction <paramref name="dir"/> with an extra obstacle at
+    /// <paramref name="block"/>. True when the guard turns at the same cell, in the same direction, twice (a loop);
     /// false when it walks off the map. Only turns are recorded, since any loop must repeat a turn.
     /// </summary>
-    private static bool Loops(Room room, int x, int y, int dir, int block, int[] turnsSeen, int run)
+    private static bool Loops(Room room, Position<int> at, Position<int> dir, int block, int[] turnsSeen, int run)
     {
-        while (room.InBounds(x + Dx[dir], y + Dy[dir]))
+        while (room.InBounds(at + dir))
         {
-            var next = room.Index(x + Dx[dir], y + Dy[dir]);
-            if (room.Walls[next] || next == block)
+            var next = at + dir;
+            if (room.IsWall(next) || room.Index(next) == block)
             {
-                var turn = (room.Index(x, y) * 4) + dir;
+                var turn = (room.Index(at) * PossibleDirections) + DirectionSlot(dir);
                 if (turnsSeen[turn] == run)
                 {
                     return true;
                 }
 
                 turnsSeen[turn] = run;
-                dir = TurnClockwise(dir);
+                dir = dir.TurnClockwise();
                 continue;
             }
 
-            (x, y) = (x + Dx[dir], y + Dy[dir]);
+            at = next;
         }
 
         return false;
@@ -346,23 +346,24 @@ public class GuardMapper
     }
 
     /// <summary>
-    /// Turn a facing index 90° clockwise: Up → Right → Down → Left → Up (the <see cref="GuardFacing"/> order).
+    /// Turn a facing index 90° clockwise: Up → Right → Down → Left → Up in relative coordinate space (the <see cref="GuardFacing"/> order).
     /// </summary>
-    private static int TurnClockwise(int dir) => (dir + 1) % 4;
+    private const int PossibleDirections = 9;
 
     /// <summary>
-    /// Step per <see cref="GuardFacing"/> index (Up, Right, Down, Left); Y grows down.
+    /// A unit step direction (e.g. <see cref="Position{T}.Up"/>) as 0..8, for indexing <c>turnsSeen</c>.
     /// </summary>
-    private static readonly int[] Dx = [0, 1, 0, -1];
-    private static readonly int[] Dy = [-1, 0, 1, 0];
+    private static int DirectionSlot(Position<int> dir) => ((dir.Y + 1) * 3) + dir.X + 1;
 
     /// <summary>
     /// The map as flat arrays for the part 2 hot loop.
     /// </summary>
     private readonly record struct Room(bool[] Walls, int Rows, int Cols)
     {
-        public bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < Cols && y < Rows;
+        public bool InBounds(Position<int> at) => at.X >= 0 && at.Y >= 0 && at.X < Cols && at.Y < Rows;
 
-        public int Index(int x, int y) => (y * Cols) + x;
+        public int Index(Position<int> at) => (at.Y * Cols) + at.X;
+
+        public bool IsWall(Position<int> at) => Walls[Index(at)];
     }
 }
