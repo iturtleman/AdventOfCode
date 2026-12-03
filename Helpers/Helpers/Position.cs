@@ -13,7 +13,9 @@ public record struct Position<T>(T X, T Y, T Z = default)
     public static Position<T> Left { get; internal set; } = new Position<T>(-T.One, T.Zero);
     public static Position<T> Right { get; internal set; } = new Position<T>(T.One, T.Zero);
 
-    /// <summary>Order by X, then Y, then Z.</summary>
+    /// <summary>
+    /// Order by X, then Y, then Z.
+    /// </summary>
     public int CompareTo(Position<T> other)
     {
         return X.Equals(other.X)

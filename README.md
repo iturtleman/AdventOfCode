@@ -128,6 +128,14 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
       : "no";
   ```
 
+- Write `/// <summary>` doc comments on multiple lines, never on one line:
+
+  ```csharp
+  /// <summary>
+  /// Every '#' in reading order (top row first, left to right).
+  /// </summary>
+  ```
+
 - Prefer positive boolean checks to negative ones. Test `X.Equals(other.X)` and swap the branches, rather than `!X.Equals(other.X)`.
 - A mutable local inside one function is fine when a hot loop needs it for speed, as long as it doesn't leave that function.
 

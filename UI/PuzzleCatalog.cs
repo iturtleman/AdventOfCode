@@ -4,7 +4,9 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 
-/// <summary>A routable puzzle page discovered in the UI assembly.</summary>
+/// <summary>
+/// A routable puzzle page discovered in the UI assembly.
+/// </summary>
 public sealed record PuzzlePage(int Year, int Day, string Route, Type Component)
 {
     public string Name => $"Puzzle {Day}";
@@ -30,7 +32,9 @@ public static partial class PuzzleCatalog
 
     public static IReadOnlyList<PuzzlePage> All => pages.Value;
 
-    /// <summary>Puzzles grouped by year, newest year first, days ascending.</summary>
+    /// <summary>
+    /// Puzzles grouped by year, newest year first, days ascending.
+    /// </summary>
     public static IEnumerable<IGrouping<int, PuzzlePage>> ByYear() =>
         All.GroupBy(p => p.Year).OrderByDescending(g => g.Key);
 

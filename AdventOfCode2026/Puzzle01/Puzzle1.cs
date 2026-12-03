@@ -25,11 +25,15 @@ public static class SupplyRailway
             .Select(int.Parse)
             .ToList();
 
-    /// <summary>Most frequent numbers first; ties go to the larger number.</summary>
+    /// <summary>
+    /// Most frequent numbers first; ties go to the larger number.
+    /// </summary>
     public static SupplyRailwayResult Part1(IEnumerable<int> numbers) =>
         Rank(numbers.GroupBy(a => a).OrderByDescending(a => a.Count()));
 
-    /// <summary>Least frequent numbers first; ties go to the larger number.</summary>
+    /// <summary>
+    /// Least frequent numbers first; ties go to the larger number.
+    /// </summary>
     public static SupplyRailwayResult Part2(IEnumerable<int> numbers) =>
         Rank(numbers.GroupBy(a => a).OrderBy(a => a.Count()));
 

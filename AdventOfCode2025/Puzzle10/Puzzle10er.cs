@@ -125,7 +125,9 @@ public class Puzzle10er
         };
     }
 
-    /// <summary>Minimum presses per button (indexed like <see cref="Machine.Buttons"/>) for the joltage targets.</summary>
+    /// <summary>
+    /// Minimum presses per button (indexed like <see cref="Machine.Buttons"/>) for the joltage targets.
+    /// </summary>
     private static int[] SolveJoltage(Machine machine, out string model)
     {
         using var ctx = new Context();
