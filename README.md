@@ -120,6 +120,15 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
 - Prefer LINQ to mutable loops when it reads clearly.
 - Use LINQ method syntax (`.Select`, `.Where`, `.SelectMany`), not query syntax (`from … select`).
 - Use an expression body (`=>`) for a method only when it's 5 lines or fewer. Longer methods get a block body (`{ … }` with `return`). Lambdas inside LINQ calls are fine. [`AdventOfCode2026/Puzzle03/Puzzle3.cs`](AdventOfCode2026/Puzzle03/Puzzle3.cs) is an example.
+- Write `?:` conditionals with the condition on its own line and `?` and `:` each starting a new, indented line. Indent a nested conditional one level further under its `:`:
+
+  ```csharp
+  return a == b
+      ? "yes"
+      : "no";
+  ```
+
+- Prefer positive boolean checks to negative ones. Test `X.Equals(other.X)` and swap the branches, rather than `!X.Equals(other.X)`.
 - A mutable local inside one function is fine when a hot loop needs it for speed, as long as it doesn't leave that function.
 
 Older puzzles predate this rule. Apply it to new code and to code you change.

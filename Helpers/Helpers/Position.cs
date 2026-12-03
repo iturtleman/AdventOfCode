@@ -13,19 +13,23 @@ public record struct Position<T>(T X, T Y, T Z = default)
     public static Position<T> Left { get; internal set; } = new Position<T>(-T.One, T.Zero);
     public static Position<T> Right { get; internal set; } = new Position<T>(T.One, T.Zero);
 
+    /// <summary>Order by X, then Y, then Z.</summary>
     public int CompareTo(Position<T> other)
     {
-        if (other.X.Equals(X))
-            if (other.Y.Equals(Y))
-                if (other.Z.Equals(Z))
-                    return 0;
-                else
-                    return Z.CompareTo(other.Z);
-            else
-                return Y.CompareTo(other.Y);
-        else
-            return X.CompareTo(other.X);
+        return X.Equals(other.X)
+            ? Y.Equals(other.Y)
+                ? Z.CompareTo(other.Z)
+                : Y.CompareTo(other.Y)
+            : X.CompareTo(other.X);
     }
+
+    /// <summary>
+    /// This position read as a direction, turned 90° clockwise on screen (Y grows down):
+    /// <see cref="Right"/> (1,0) → <see cref="Down"/> (0,1) → <see cref="Left"/> (-1,0) → <see cref="Up"/> (0,-1).
+    /// Works for any direction, e.g. (2,1) → (-1,2).
+    /// </summary>
+    public Position<T> TurnClockwise() => new(-Y, X, Z);
+
 
     public T DistanceSquared(Position<T> other)
     {
