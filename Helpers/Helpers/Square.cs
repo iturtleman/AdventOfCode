@@ -11,5 +11,8 @@ using System.Numerics;
 public record Square<T> : Rectangle<T>
     where T : unmanaged, INumber<T>
 {
+    /// <summary>
+    /// Position of bottom Righ when <see cref="Side"/> is Top Left
+    /// </summary>
     protected override Position<T> DefaultAcross() => Side.TurnClockwise();
 }
