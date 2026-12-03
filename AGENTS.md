@@ -31,9 +31,11 @@ Copy `AdventOfCode2026.csproj` and `AdventOfCode2026.Tests.csproj` (+ `GlobalUsi
 - `dotnet build AdventOfCode.sln`; `dotnet run --project UI`.
 - `dotnet test AdventOfCode{Y}Tests --filter "FullyQualifiedName~Puzzle{D}Tests"` — run the narrowest scope that proves the change.
 - The user often has Visual Studio and/or the UI running, which locks `bin/` DLLs. Build and test into a temp folder: `dotnet build <proj> -o <temp dir>` / `dotnet test <proj> -o <temp dir>`.
-- Always bound runs of puzzle tests: `--blame-hang-timeout 2m`, or `[Timeout]` on the test or class. A hung test host keeps DLLs locked and blocks the user's build.
+- Always bound runs of puzzle tests: `--blame-hang-timeout 2m`, or `[Timeout]` on each test method (MSTest 3.3 rejects it on a class). A hung test host keeps DLLs locked and blocks the user's build.
 
 ## Rules
+
+- **Pure functional style whenever possible.** Write solvers as static functions whose result depends only on their parameters. Don't keep state in fields or class-level variables. Pass everything a function needs as an argument, and return new values (immutable records, `IReadOnly*` collections) instead of mutating shared ones. Prefer LINQ method syntax (`.Select`, `.Where`, `.SelectMany`) to mutable loops; don't use query syntax (`from … select`). Lambdas inside LINQ calls are fine. Use an expression body (`=>`) for a method only when it is 5 lines or fewer; longer methods get a block body (`{ … }` with `return`). Mutable locals are acceptable inside a single function when a hot loop needs them for speed, but they must not escape that function. Older puzzles don't all follow this; apply it to new code and to code you change.
 
 - **Never kill processes** to free locked files — they may be the user's Visual Studio or UI. Use a separate `-o` output folder instead, and tell the user what's holding the lock.
 - **Respect instructions not to run specific tests** (e.g. a slow puzzle). Add a test filter to dotnet test that skips the test in the next iteration. Notify the user and prompt to clear the filter for future runs every 3 times dotnet test is run or after 1 hr.

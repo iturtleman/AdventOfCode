@@ -112,6 +112,18 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
 - **"File is being used by another process"**: Visual Studio or a running UI is holding the DLLs. Build or test into a separate folder instead: `dotnet test AdventOfCode2025Tests -o %TEMP%\aoc-test`.
 - **Slow puzzles**: put `[Timeout(30 * 1000)]` on the test or pass `--blame-hang-timeout 2m`, so a stuck run doesn't hang and keep the DLLs locked.
 
+## Code style
+
+**Use pure functional code whenever possible.**
+- Write solvers as static functions whose result depends only on their parameters.
+- Don't keep state in fields or class-level variables. Pass what a function needs as arguments, and return new values (immutable records, `IReadOnly*` collections) rather than changing shared ones.
+- Prefer LINQ to mutable loops when it reads clearly.
+- Use LINQ method syntax (`.Select`, `.Where`, `.SelectMany`), not query syntax (`from … select`).
+- Use an expression body (`=>`) for a method only when it's 5 lines or fewer. Longer methods get a block body (`{ … }` with `return`). Lambdas inside LINQ calls are fine. [`AdventOfCode2026/Puzzle03/Puzzle3.cs`](AdventOfCode2026/Puzzle03/Puzzle3.cs) is an example.
+- A mutable local inside one function is fine when a hot loop needs it for speed, as long as it doesn't leave that function.
+
+Older puzzles predate this rule. Apply it to new code and to code you change.
+
 ## Gotchas
 
 - **Real-input expected values must be your accepted answers.** Don't copy the example's value into the real-input row as a placeholder; it just hides whether the code works.
