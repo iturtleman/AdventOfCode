@@ -10,6 +10,8 @@ public class Puzzle4Tests
 {
     /// <summary>
     /// Cross-check each example line on its own: the minimal text that produces it.
+    /// '?' can be any color, so more than one answer can be minimal: <paramref name="expected"/> is one of them,
+    /// and the answer must be just as short and also produce the line.
     /// </summary>
     [TestMethod]
     [Timeout(30 * 1000)]
@@ -19,9 +21,24 @@ public class Puzzle4Tests
     [DataRow("??bg?v??", "bvbg")]
     [DataRow("??b?????", "b")]
     [DataRow("???", "r")]
+    [DataRow("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r", "rrovbrgogryybvro")]
     public void TestMinimalInstructions(string line, string expected)
     {
-        Assert.AreEqual(expected, Puzzle4er.GetMinimalInstructionsToProduceBarcode(line), line);
+        var actual = Puzzle4er.GetMinimalInstructionsToProduceBarcode(line);
+
+        Assert.IsTrue(Produces(expected, line), $"expected `{expected}` doesn't produce {line}");
+        Assert.AreEqual(expected.Length, actual.Length, $"{line}: expected like `{expected}`, got `{actual}`");
+        Assert.IsTrue(Produces(actual, line), $"`{actual}` doesn't produce {line}");
+    }
+
+    /// <summary>
+    /// Repeating <paramref name="instructions"/> matches every known color in <paramref name="line"/>.
+    /// </summary>
+    private static bool Produces(string instructions, string line)
+    {
+        return line
+            .Select((color, position) => (color, position))
+            .All(known => known.color == '?' || known.color == instructions[known.position % instructions.Length]);
     }
     
     [TestMethod]
@@ -40,8 +57,8 @@ public class Puzzle4Tests
 
     [TestMethod]
     [Timeout(30 * 1000)]
-    [Ignore("Expected answers not known yet")]
-    [DataRow("puzzle04_1Exampleinput", 0)]
+    [DataRow("puzzle04_2Exampleinput", 16)]
+    [DataRow("puzzle04input", 1832)]
     public async Task Part2(string input, int expected)
     {
         var p = new Puzzle { Input = await ReadInput(input) };

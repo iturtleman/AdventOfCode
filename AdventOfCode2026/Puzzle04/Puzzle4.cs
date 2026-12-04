@@ -46,12 +46,14 @@ public static class Puzzle4er
     /// </summary>
     private static string? InstructionsOfLength(string barcode, int length)
     {
+        // One pass over the barcode per length (part 2's barcode is one very long line).
+        var colorsBySlot = barcode
+            .Select((color, position) => (Color: color, Slot: position % length))
+            .Where(known => IsColor(known.Color))
+            .Distinct()
+            .ToLookup(known => known.Slot, known => known.Color);
         var knownColorsBySlot = Enumerable.Range(0, length)
-            .Select(slot => barcode
-                .Where((color, position) => position % length == slot)
-                .Where(IsColor)
-                .Distinct()
-                .ToList())
+            .Select(slot => colorsBySlot[slot].ToList())
             .ToList();
         return knownColorsBySlot.All(known => known.Count <= 1)
             ? FillInstructions(knownColorsBySlot, barcode.Where(IsColor).Distinct().ToList())
@@ -90,9 +92,17 @@ public static class Puzzle4er
     }
 
     /// <summary>
-    /// TODO: part 2 rules.
+    /// The lines are really one very long barcode: join them and find its minimal instructions.
     /// </summary>
-    public static Puzzle4Result Part2(IReadOnlyList<string> programs) => throw new NotImplementedException();
+    public static Puzzle4Result Part2(IReadOnlyList<string> programs)
+    {
+        var barcode = string.Concat(programs);
+        return new Puzzle4Result
+        {
+            Instructions = [GetMinimalInstructionsToProduceBarcode(barcode)],
+            Programs = [barcode],
+        };
+    }
 }
 
 /// <summary>
