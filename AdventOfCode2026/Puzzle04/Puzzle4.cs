@@ -48,6 +48,7 @@ public static class Puzzle4er
     {
         // One pass over the barcode per length (part 2's barcode is one very long line).
         var knownColorsBySlot = barcode
+            // For each color in the barcode, note its position modulo the instruction length this makes .First above get the shortest possible instructions
             .Select((color, position) => (Color: color, Slot: position % length))
             .Where(known => IsColor(known.Color))
             .Distinct()
