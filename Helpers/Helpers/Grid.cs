@@ -87,6 +87,11 @@ public class Grid<T> : Grid<int, T>
     {
     }
 
+    /// <summary>
+    /// The cell at <paramref name="key"/>, typed as the <see cref="GridData{T}"/> it was built from.
+    /// </summary>
+    public new GridData<T> this[Position<int> key] => (GridData<T>)base[key];
+
     public IEnumerable<GridData<T>> Where(Func<GridData<T>, bool> predicate)
     {
         return grid

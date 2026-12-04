@@ -1,0 +1,33 @@
+@page "/2026/puzzle-3"
+@using AdventOfCode2026.Puzzle3
+@using UI.Components.Layout
+
+<Puzzle Year="2026" Title="Puzzle 3"
+        InputFilePattern="puzzle03"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2" />
+
+@code
+{
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var result = Puzzle3er.Part1(Puzzle3er.Parse(p.Input));
+            p.DebugInfo1 = result;
+            p.Result1 = result.Answer;
+            yield return p.Result1Str = $"{result.Answer}";
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var result = Puzzle3er.Part2(Puzzle3er.Parse(p.Input));
+            p.DebugInfo2 = result;
+            p.Result2 = result.Answer;
+            yield return p.Result2Str = $"{result.Answer}";
+        }
+    }
+}

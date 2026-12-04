@@ -15,7 +15,7 @@
     <PackageReference Include="Microsoft.Z3" Version="4.12.2" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Data/**/*" />
+    <EmbeddedResource Include="Data/**/*" LogicalName="Data/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Helpers\Helpers.csproj" />

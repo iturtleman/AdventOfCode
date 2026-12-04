@@ -176,19 +176,3 @@ public class Puzzle9er
             && x > e.Start.X
             && x < e.End.X);
 }
-
-[DebuggerDisplay("X: [{Start.X}..{End.X}] Y:[{Start.Y}..{End.Y}]")]
-public record Rectangle
-{
-    public required Position<long> Start { get; init; }
-    public required Position<long> End { get; init; }
-
-    public long Area
-    {
-        get
-        {
-            var diff = End - Start;
-            return (Math.Abs(End.X - Start.X) + 1L) * (Math.Abs(End.Y - Start.Y) + 1L);
-        }
-    }
-}

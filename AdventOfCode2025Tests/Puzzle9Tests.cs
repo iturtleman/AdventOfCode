@@ -2,6 +2,7 @@ namespace AdventOfCode2025.Tests.Puzzles;
 
 using System.Diagnostics;
 using System.Text;
+using AdventOfCode.Helpers;
 using UI.Components.Layout;
 using UI.Components.Pages.Year2025;
 

@@ -24,7 +24,9 @@ public static class Puzzle2er
 {
     private static readonly Color[] Colors = Enum.GetValues<Color>();
 
-    /// <summary>The input is a single string; trim the trailing newline the input files end with.</summary>
+    /// <summary>
+    /// The input is a single string; trim the trailing newline the input files end with.
+    /// </summary>
     public static string Parse(string input) => input.Trim();
 
     /// <summary>
@@ -78,7 +80,9 @@ public static class Puzzle2er
         return string.Join(string.Empty, rearranged);
     }
 
-    /// <summary>Distance from one waypoint to the very next waypoint of the target color: 1–6.</summary>
+    /// <summary>
+    /// Distance from one waypoint to the very next waypoint of the target color: 1–6.
+    /// </summary>
     private static int Distance(Color from, Color to) => MathExtensions.Mod(to - from - 1, Colors.Length) + 1;
 }
 

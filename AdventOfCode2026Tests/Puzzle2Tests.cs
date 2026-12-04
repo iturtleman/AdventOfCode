@@ -13,7 +13,7 @@ public class Puzzle2Tests
     [DataRow("roygbv", 11)]
     [DataRow("vbgyor", 30)]
     [DataRow("vvvvvv", 35)]
-    public async Task Examples(string input, int expected, params int[] individualVals)
+    public void Examples(string input, int expected, params int[] individualVals)
     {
         var p = new Puzzle { Input = input };
 
