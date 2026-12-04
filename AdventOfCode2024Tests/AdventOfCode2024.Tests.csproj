@@ -31,7 +31,9 @@
     <ProjectReference Include="..\TestHelpers\TestHelpers.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../AdventOfCode2024/Data/**/*" />
+    <EmbeddedResource Include="../AdventOfCode2024/Data/**/*">
+      <Link>Data/%(Filename)%(Extension)</Link>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <Using Include="AdventOfCode.TestHelpers" />

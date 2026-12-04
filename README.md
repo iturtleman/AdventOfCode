@@ -136,6 +136,17 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
   /// </summary>
   ```
 
+- Write records with `required` properties using `{ get; init; }`, not positional constructor parameters. Build them with an object initializer:
+
+  ```csharp
+  public record Puzzle4Result
+  {
+      public required IReadOnlyList<string> Instructions { get; init; }
+  }
+
+  return new Puzzle4Result { Instructions = shortest };
+  ```
+
 - Prefer positive boolean checks to negative ones. Test `X.Equals(other.X)` and swap the branches, rather than `!X.Equals(other.X)`.
 - A mutable local inside one function is fine when a hot loop needs it for speed, as long as it doesn't leave that function.
 

@@ -31,11 +31,9 @@
     <ProjectReference Include="..\TestHelpers\TestHelpers.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../AdventOfCode2026/Data/**/*" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Remove="..\AdventOfCode2026\Data\puzzle03_1Exampleinput_1.txt" />
-    <EmbeddedResource Remove="..\AdventOfCode2026\Data\puzzle03_1Exampleinput_2.txt" />
+    <EmbeddedResource Include="../AdventOfCode2026/Data/**/*">
+      <Link>Data/%(Filename)%(Extension)</Link>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <Using Include="AdventOfCode.TestHelpers" />
