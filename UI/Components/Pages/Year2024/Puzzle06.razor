@@ -1,5 +1,6 @@
 ﻿@page "/2024/puzzle-6"
 @using AdventOfCode2024
+@using AdventOfCode.Helpers
 @using System.Text.Json
 @using UI.Components.Layout
 @using static AdventOfCode2024.GuardMapper
@@ -132,16 +133,12 @@
                 OnClickPart1(p).ToList();
             }
 
-            p.Result2 = p.Result2Str = $"Running w/o debug for {Part1Context!.VisitedCount}";
-
-            Steps2 = new List<Step2Context>();
             var part2Res = GuardedRoom!.Part2(Part1Context!);
 
-            foreach (var parallelstep in part2Res.Steps.Value)
-            {
-                Steps2.Add(parallelstep);
-                yield return 1;
-            }
+            // One map per obstacle is only worth building when someone is looking at it.
+            Steps2 = p.DebugVisble
+                ? [.. part2Res.Steps.Value]
+                : [];
 
             p.Result2 = part2Res.PossiblePositionsToBlock.Count;
             DebugInfo2 = part2Res.PossiblePositionsToBlock;

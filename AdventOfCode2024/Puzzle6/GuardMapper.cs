@@ -123,55 +123,17 @@ public class GuardMapper
         }
     }
 
+    /// <summary>
+    /// Part 2: every cell where one new obstacle traps the guard in a loop.
+    /// Detail for the UI (one map per obstacle) is only built if <see cref="Step2Result.Steps"/> is read.
+    /// </summary>
     public Step2Result Part2(Step1Context soFar)
     {
-        var grid = soFar.Grid;
-        // part 2 prep
-        var index = 0;
-        var s = grid.ToString();
-        var distributedMappings = Enumerable.Range(0, soFar.VisitedCount)
-            .Select(i => index++)
-            .ToList()
-            .AsParallel()
-            .Select(i =>
-            {
-                var index = 0;
-                var subG = new Grid<char>(grid.Select(a => a with
-                {
-                    Value =
-                    a.Value == VisitedMarker && index++ == i
-                        ? BlockMarker
-                        : ToClear.Contains(a.Value) ? '.' : a.Value/*reset to not blocked for infinity check*/,
-                }).ToList());
-
-                var subGString = subG.ToString();
-                var t = WalkGrid(subG, new(), new(), IsInfinite, soFar.InitialGuard, i);
-
-                var steps = t.ToList();
-
-                var last = (bool)steps.Last();
-
-                var retval = new Step2Context
-                {
-                    Id = i.ToString(),
-                    Grid = subG,
-                    Steps = steps,
-                    Successful = last,
-                };
-                return retval;
-            })
-            .Where(a => a.Successful)
-            .ToArray();
-        var initial = new Step2Context
-        {
-            Id = s,
-            Steps = [grid.ToString(), true],
-            Successful = true,
-        };
-
+        var blocks = FindLoopBlocks(Grid, soFar.InitialGuard);
         return new Step2Result
         {
-            Steps = new(() => distributedMappings),
+            PossiblePositionsToBlock = blocks,
+            Steps = new(() => DescribeBlocks(Grid, blocks)),
         };
     }
 
@@ -275,10 +237,133 @@ public class GuardMapper
     }
     public record Step2Result()
     {
+        /// <summary>
+        /// Cells where one new obstacle traps the guard in a loop; the part 2 answer is its count.
+        /// </summary>
+        public required HashSet<Position<int>> PossiblePositionsToBlock { get; init; }
+
+        /// <summary>
+        /// One debug entry per obstacle; built only when read.
+        /// </summary>
         public required Lazy<IReadOnlyCollection<Step2Context>> Steps { get; init; }
-        public HashSet<Position<int>> PossiblePositionsToBlock => Steps.Value
-            .SelectMany(a => a.Grid!.Where(a => a.Value == BlockMarker))
-            .Select(a => a.Position)
-            .ToHashSet();
+    }
+
+    /// <summary>
+    /// Every cell where one new obstacle makes the guard walk in a loop.
+    /// Walks the part 1 route once. The first time the guard is about to step onto a cell, it tries an obstacle
+    /// there and checks for a loop from where the guard stands: the route up to that point is unchanged, so there
+    /// is no need to replay it from the start. The start cell is never blocked.
+    /// </summary>
+    public static HashSet<Position<int>> FindLoopBlocks(Grid<char> grid, GuardMoveVector guard)
+    {
+        var room = new Room(ToWalls(grid), grid.Rows, grid.Cols);
+        var turnsSeen = new int[room.Walls.Length * PossibleDirections];
+        var tried = new HashSet<int> { room.Index(guard.Position) };
+        var blocks = new HashSet<Position<int>>();
+        var (at, dir) = (guard.Position, GuardMap[guard.Direction]);
+        var run = 0;
+
+        while (room.InBounds(at + dir))
+        {
+            var next = at + dir;
+            if (room.IsWall(next))
+            {
+                dir = dir.TurnClockwise();
+                continue;
+            }
+
+            // First visit to this cell: try blocking it. Each attempt gets a new run number, so turnsSeen never needs clearing.
+            if (tried.Add(room.Index(next)) && Loops(room, at, dir, room.Index(next), turnsSeen, ++run))
+            {
+                blocks.Add(next);
+            }
+
+            at = next;
+        }
+
+        return blocks;
+    }
+
+    /// <summary>
+    /// Walk from <paramref name="at"/> in direction <paramref name="dir"/> with an extra obstacle at
+    /// <paramref name="block"/>. True when the guard turns at the same cell, in the same direction, twice (a loop);
+    /// false when it walks off the map. Only turns are recorded, since any loop must repeat a turn.
+    /// </summary>
+    private static bool Loops(Room room, Position<int> at, Position<int> dir, int block, int[] turnsSeen, int run)
+    {
+        while (room.InBounds(at + dir))
+        {
+            var next = at + dir;
+            if (room.IsWall(next) || room.Index(next) == block)
+            {
+                var turn = (room.Index(at) * PossibleDirections) + DirectionSlot(dir);
+                if (turnsSeen[turn] == run)
+                {
+                    return true;
+                }
+
+                turnsSeen[turn] = run;
+                dir = dir.TurnClockwise();
+                continue;
+            }
+
+            at = next;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The map flattened to one bool per cell, true where there is an obstacle. Index with <see cref="Room.Index"/>.
+    /// </summary>
+    private static bool[] ToWalls(Grid<char> grid)
+    {
+        return Enumerable.Range(0, grid.Rows * grid.Cols)
+            .Select(i => grid[new Position<int>(i % grid.Cols, i / grid.Cols)].Value == Obstacle)
+            .ToArray();
+    }
+
+    /// <summary>
+    /// One map per obstacle, with the obstacle drawn as <see cref="BlockMarker"/>, for the UI's debug view.
+    /// </summary>
+    private static IReadOnlyCollection<Step2Context> DescribeBlocks(Grid<char> grid, HashSet<Position<int>> blocks)
+    {
+        return blocks
+            .Select(block => new Step2Context
+            {
+                Id = $"({block.X},{block.Y})",
+                Steps = [WithBlock(grid, block).ToString()],
+                Successful = true,
+            })
+            .ToList();
+    }
+
+    private static Grid<char> WithBlock(Grid<char> grid, Position<int> block)
+    {
+        return new(grid.Select(cell => cell.Position == block
+            ? cell with { Value = BlockMarker }
+            : cell));
+    }
+
+    /// <summary>
+    /// Turn a facing index 90° clockwise: Up → Right → Down → Left → Up in relative coordinate space (the <see cref="GuardFacing"/> order).
+    /// </summary>
+    private const int PossibleDirections = 9;
+
+    /// <summary>
+    /// A unit step direction (e.g. <see cref="Position{T}.Up"/>) as 0..8, for indexing <c>turnsSeen</c>.
+    /// </summary>
+    private static int DirectionSlot(Position<int> dir) => ((dir.Y + 1) * 3) + dir.X + 1;
+
+    /// <summary>
+    /// The map as flat arrays for the part 2 hot loop.
+    /// </summary>
+    private readonly record struct Room(bool[] Walls, int Rows, int Cols)
+    {
+        public bool InBounds(Position<int> at) => at.X >= 0 && at.Y >= 0 && at.X < Cols && at.Y < Rows;
+
+        public int Index(Position<int> at) => (at.Y * Cols) + at.X;
+
+        public bool IsWall(Position<int> at) => Walls[Index(at)];
     }
 }
