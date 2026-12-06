@@ -80,6 +80,10 @@ public static class AssemblyExtensions
         var name = allNames
             .Where(name => name.EndsWith(fileName, StringComparison.InvariantCulture))
             .OrderBy(name => name.Length)
+            .FirstOrDefault() ??
+            allNames
+            .Where(name => name.Contains(fileName, StringComparison.InvariantCulture))
+            .OrderBy(name => name.Length)
             .FirstOrDefault();
         var exceptionToThrow = new InvalidOperationException($"could not find `{fileName}`. Names Found [{string.Join(",", allNames)}]");
         using var stream = name is not null ? assembly.GetManifestResourceStream(name) ?? throw exceptionToThrow : throw exceptionToThrow;

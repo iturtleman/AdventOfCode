@@ -51,12 +51,7 @@ public class Puzzle3Tests
     [DataRow("puzzle03input.txt", 12, 173065202451341)]
     public async Task Problem(string filename, int numDigits, long expected)
     {
-        var file = typeof(BatteryBankJolter).Assembly.GetManifestResourceNames()
-            .Where(a => a.Contains(filename, StringComparison.InvariantCultureIgnoreCase))
-            .OrderBy(a => a.Replace(filename, string.Empty))
-            .ToList()
-            .First();
-        var input = await typeof(BatteryBankJolter).Assembly.GetManifestResourceStringAsync(file);
+        var input = await typeof(BatteryBankJolter).Assembly.GetManifestResourceStringAsync(filename);
         var lines = input.Split(['\r', '\n', ','], StringSplitOptions.RemoveEmptyEntries);
         var banks = lines
             .Select(BatteryBankJolter.BatteryBank.FromJoltReadings)
