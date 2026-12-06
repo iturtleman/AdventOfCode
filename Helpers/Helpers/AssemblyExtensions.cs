@@ -1,6 +1,7 @@
 ﻿namespace AdventOfCode.Helpers;
 
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
@@ -83,6 +84,10 @@ public static class AssemblyExtensions
             .FirstOrDefault() ??
             allNames
             .Where(name => name.Contains(fileName, StringComparison.InvariantCulture))
+            .OrderBy(name => name.Length)
+            .FirstOrDefault() ??
+            allNames
+            .Where(name => name.Contains(file.Single(), StringComparison.InvariantCulture))
             .OrderBy(name => name.Length)
             .FirstOrDefault();
         var exceptionToThrow = new InvalidOperationException($"could not find `{fileName}`. Names Found [{string.Join(",", allNames)}]");
