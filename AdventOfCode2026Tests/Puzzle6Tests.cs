@@ -67,7 +67,7 @@ public class Puzzle6Tests
     {
         var connections = Puzzle6er.Parse(await ReadInput("puzzle06_1Exampleinput"));
 
-        var positions = Puzzle6er.Orient(Puzzle6er.Unfold(connections), Puzzle6er.ExampleAnchors.Positions);
+        var positions = Puzzle6er.FindOrientation(Puzzle6er.Unfold(connections), Puzzle6er.ExampleAnchors.Positions);
 
         Assert.AreEqual(new Position<int>(x, y), positions[light], $"light {light}");
     }

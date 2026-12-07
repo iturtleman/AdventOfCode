@@ -71,6 +71,7 @@ public static class Puzzle6er
         {
             yield return ring;
             ring = ring
+                // get the ones we haven't seen yet
                 .SelectMany(light => connections[light])
                 .Where(seen.Add)
                 .ToHashSet();
@@ -92,7 +93,7 @@ public static class Puzzle6er
     };
 
     /// <summary>
-    /// The smaller anchors the puzzle text uses for the example.
+    ///  Where lights 1, 2 and 3 go for the example input, and the light whose position is the answer.
     /// </summary>
     public static readonly GridAnchors ExampleAnchors = new()
     {
@@ -126,7 +127,7 @@ public static class Puzzle6er
     /// </summary>
     public static Puzzle6Part2Result Part2(IReadOnlyDictionary<int, IReadOnlySet<int>> connections, GridAnchors anchors)
     {
-        var positions = Orient(Unfold(connections), anchors.Positions);
+        var positions = FindOrientation(Unfold(connections), anchors.Positions);
         var answer = positions[anchors.Light];
 
         return new Puzzle6Part2Result
@@ -140,19 +141,19 @@ public static class Puzzle6er
     /// The one flip/rotation plus shift that puts every anchor light on its position, applied to every light.
     /// Throws if no orientation fits (or more than one does).
     /// </summary>
-    public static IReadOnlyDictionary<int, Position<int>> Orient(IReadOnlyDictionary<int, Position<int>> layout, IReadOnlyDictionary<int, Position<int>> anchors)
+    public static IReadOnlyDictionary<int, Position<int>> FindOrientation(IReadOnlyDictionary<int, Position<int>> layout, IReadOnlyDictionary<int, Position<int>> anchors)
     {
         var first = anchors.First();
         var (turn, offset) = Orientations
             .Select(turn => (Turn: turn, Offset: first.Value - turn(layout[first.Key])))
-            .Single(orientation => anchors.All(anchor => orientation.Turn(layout[anchor.Key]) + orientation.Offset == anchor.Value));
+            .Single(orientation => anchors.All(anchor => (orientation.Turn(layout[anchor.Key]) + orientation.Offset) == anchor.Value));
 
         return layout.ToDictionary(light => light.Key, light => turn(light.Value) + offset);
     }
 
     /// <summary>
     /// Lay the lights out on a unit grid in some orientation, growing outward from one square a round at a time
-    /// (see <see cref="NextPlacements"/>). Throws if some light can't be placed or a wire isn't one unit long.
+    /// (see <see cref="PlaceMoreLightsInGrid"/>). Throws if some light can't be placed or a wire isn't one unit long.
     /// </summary>
     public static IReadOnlyDictionary<int, Position<int>> Unfold(IReadOnlyDictionary<int, IReadOnlySet<int>> connections)
     {
@@ -191,7 +192,7 @@ public static class Puzzle6er
     }
 
     /// <summary>
-    /// The layout after each round of <see cref="NextPlacements"/>, until a round places nothing.
+    /// The layout after each round of <see cref="PlaceMoreLightsInGrid"/>, until a round places nothing.
     /// </summary>
     private static IEnumerable<IReadOnlyDictionary<int, Position<int>>> Layouts(IReadOnlyDictionary<int, IReadOnlySet<int>> connections, IReadOnlyDictionary<int, Position<int>> seed)
     {
@@ -200,7 +201,7 @@ public static class Puzzle6er
         while (placed.Count > 0)
         {
             yield return layout;
-            placed = NextPlacements(connections, layout);
+            placed = PlaceMoreLightsInGrid(connections, layout);
             layout = layout.Concat(placed).ToDictionary();
         }
     }
@@ -214,7 +215,7 @@ public static class Puzzle6er
     /// <item>Complete: x closes a square p-q-r-x where p, q and r are placed: x = p + r - q.</item>
     /// </list>
     /// </summary>
-    private static IReadOnlyDictionary<int, Position<int>> NextPlacements(IReadOnlyDictionary<int, IReadOnlySet<int>> connections, IReadOnlyDictionary<int, Position<int>> layout)
+    private static IReadOnlyDictionary<int, Position<int>> PlaceMoreLightsInGrid(IReadOnlyDictionary<int, IReadOnlySet<int>> connections, IReadOnlyDictionary<int, Position<int>> layout)
     {
         bool IsPlaced(int light) => layout.ContainsKey(light);
 
@@ -222,24 +223,34 @@ public static class Puzzle6er
             connections[a].Intersect(connections[b]).Except([except]).Any(include);
 
         var extended = connections.Keys
+            // for each unplaced connection
             .Except(layout.Keys)
             .SelectMany(x => connections[x]
+                // where we touch something already placed
                 .Where(IsPlaced)
                 .SelectMany(p => connections[p]
+                    // where those connections can form a square with me
                     .Where(q => IsPlaced(q) && HasOtherCommonNeighbour(q, x, p, _ => true))
                     .SelectMany(q => connections[p]
+                        // but not already a part of the current square
                         .Except([q])
+                        // and that square's other neighbour is placed, so we can extend the grid with another rectangle
                         .Where(back => IsPlaced(back) && HasOtherCommonNeighbour(back, q, p, IsPlaced))
                         .Select(back => (Light: x, Position: layout[p] + (layout[p] - layout[back]))))));
 
         var completed = connections.Keys
+            // for each unplaced connection
             .Except(layout.Keys)
             .SelectMany(x => connections[x]
+                // where we touch something already placed
                 .Where(IsPlaced)
                 .SelectMany(p => connections[p]
+                    // where those connections form a square with me
                     .Where(IsPlaced)
                     .SelectMany(q => connections[q]
+                        // but not already a part of the current square
                         .Except([p])
+                        // where it forms a completed square with x not double counting edges
                         .Where(r => IsPlaced(r) && connections[x].Contains(r))
                         .Select(r => (Light: x, Position: layout[p] + layout[r] - layout[q])))));
 
