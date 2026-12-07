@@ -32,6 +32,44 @@ public class Puzzle7Tests
         CollectionAssert.AreEqual(expected, clues.ToArray());
     }
 
+    /// <summary>
+    /// Every example name that can be placed, working "between" as the midpoint. G can't be placed: H is never given.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("A", "10606,13707")]
+    [DataRow("B", "10623,13546")]
+    [DataRow("C", "10410,13777")]
+    [DataRow("D", "10501,13717")]
+    [DataRow("E", "10379,13888")]
+    [DataRow("F", "9960,13817")]
+    [DataRow("SHOVEL", "10185,13797")]
+    public async Task TestResolveAllExample(string name, string expected)
+    {
+        var positions = Puzzle7er.ResolveAll(Puzzle7er.Parse(await ReadInput("puzzle07_1Exampleinput")));
+
+        Assert.AreEqual(Position<long>.Parse(expected), positions[name], name);
+        Assert.IsFalse(positions.ContainsKey("G"));
+    }
+
+    /// <summary>
+    /// G is the only example item that can't be placed: it is offset from H, and no clue gives H.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    public async Task TestUnplacedExample()
+    {
+        var clues = Puzzle7er.Parse(await ReadInput("puzzle07_1Exampleinput"));
+
+        var unplaced = Puzzle7er.Unplaced(clues, Puzzle7er.ResolveAll(clues));
+
+        Assert.AreEqual(1, unplaced.Count);
+        Assert.AreEqual("G", unplaced[0].Name);
+        Assert.AreEqual("G is +0,+0 from H", unplaced[0].Clues.Single().ToString());
+        CollectionAssert.AreEqual(new[] { "H" }, unplaced[0].WaitingOn.ToArray());
+        CollectionAssert.AreEqual(new[] { "H" }, unplaced[0].NeverGiven.ToArray());
+    }
+
     [TestMethod]
     [Timeout(30 * 1000)]
     [DataRow("puzzle07_1Exampleinput", "10185,13797")]

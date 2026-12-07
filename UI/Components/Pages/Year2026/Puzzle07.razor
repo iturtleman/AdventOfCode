@@ -1,19 +1,207 @@
 @page "/2026/puzzle-7"
+@using System.Globalization
+@using AdventOfCode.Helpers
 @using AdventOfCode2026.Puzzle7
 @using UI.Components.Layout
 
 <Puzzle Year="2026" Title="Puzzle 7"
         InputFilePattern="puzzle07"
         OnClickcPart1="OnClickPart1"
-        OnClickcPart2="OnClickPart2" />
+        OnClickcPart2="OnClickPart2">
+    @if (Map is not null && Map.Positions.Count > 0)
+    {
+        var positions = Map.Positions;
+        var minX = positions.Values.Min(position => position.X);
+        var maxX = positions.Values.Max(position => position.X);
+        var minY = positions.Values.Min(position => position.Y);
+        var maxY = positions.Values.Max(position => position.Y);
+        var span = Math.Max(Math.Max(maxX - minX, maxY - minY), 1);
+        var step = TickStep(span);
+        var margin = step * 1.2;
+        var dot = span / 250.0;
+        var font = span / 120.0;
+        <div>
+            @positions.Count of @Map.Names.Count items placed: x @minX..@maxX, y @minY..@maxY.
+            <span style="color: #1f77b4">Given positions</span>, <span style="color: #e8c547">worked out</span>,
+            <span style="color: #d62728">@Target</span>. Grey lines join each item to what it was worked out from.
+            Scroll to zoom, drag to pan, double-click to reset.
+        </div>
+        @if (Map.Unplaced.Count > 0)
+        {
+            var neverGiven = Map.Unplaced.SelectMany(item => item.NeverGiven).Distinct().Order().ToList();
+            var loops = Map.Unplaced.Count(item => item.NeverGiven.Count == 0);
+            <div>
+                <b>@Map.Unplaced.Count items have no position.</b>
+                @if (neverGiven.Count > 0)
+                {
+                    <span>Their clues lead back to @neverGiven.Count name(s) no clue ever gives: <code>@string.Join(", ", neverGiven)</code>.</span>
+                }
+                @if (loops > 0)
+                {
+                    <span>@loops only wait on a loop of items that refer to each other.</span>
+                }
+            </div>
+            <details>
+                <summary>Why each item has no position</summary>
+                <table class="table table-sm" style="font-size: 0.85em">
+                    <thead>
+                        <tr><th>Item</th><th>Clue</th><th>Waiting on</th><th>Never given</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Map.Unplaced)
+                        {
+                            <tr>
+                                <td>@item.Name</td>
+                                <td>@string.Join("; ", item.Clues)</td>
+                                <td>@string.Join(", ", item.WaitingOn)</td>
+                                <td>
+                                    @(item.NeverGiven.Count > 0
+                                        ? string.Join(", ", item.NeverGiven)
+                                        : "(loop)")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </details>
+        }
+        <svg viewBox="@F(minX - margin) @F(minY - margin) @F(maxX - minX + 2 * margin) @F(maxY - minY + 2 * margin)"
+             data-zoomable
+             style="width: min(100%, 1200px); background: #111">
+            @* Coordinates on all four edges: x along the top and bottom, y along the left and right. *@
+            @foreach (var x in Ticks(minX, maxX, step))
+            {
+                <line x1="@x" y1="@F(minY - margin / 2)" x2="@x" y2="@F(maxY + margin / 2)" stroke="#222" stroke-width="@F(dot / 4)" />
+                @Label(x, minY - margin / 2, x, font, "#aaa")
+                @Label(x, maxY + margin / 2, x, font, "#aaa")
+            }
+            @foreach (var y in Ticks(minY, maxY, step))
+            {
+                <line x1="@F(minX - margin / 2)" y1="@y" x2="@F(maxX + margin / 2)" y2="@y" stroke="#222" stroke-width="@F(dot / 4)" />
+                @Label(minX - margin / 2, y, y, font, "#aaa")
+                @Label(maxX + margin / 2, y, y, font, "#aaa")
+            }
+            @foreach (var (from, to) in Map.Links)
+            {
+                <line x1="@positions[from].X" y1="@positions[from].Y" x2="@positions[to].X" y2="@positions[to].Y"
+                      stroke="#555" stroke-width="@F(dot / 3)" />
+            }
+            @foreach (var (name, position) in positions.OrderBy(entry => entry.Key == Target))
+            {
+                <circle cx="@position.X" cy="@position.Y" r="@F(name == Target ? dot * 2 : dot)" fill="@ItemColor(name)">
+                    <title>@name at @position.X,@position.Y</title>
+                </circle>
+                @Label(position.X, position.Y - dot * 1.5, name, font * 0.7, ItemColor(name))
+            }
+        </svg>
+    }
+</Puzzle>
 
 @code
 {
+    /// <summary>
+    /// The item Part 1 asks for.
+    /// </summary>
+    private const string Target = "SHOVEL";
+
+    /// <summary>
+    /// What Part 1 last resolved, for drawing.
+    /// </summary>
+    private record ItemMap
+    {
+        /// <summary>
+        /// Every item that could be placed.
+        /// </summary>
+        public required IReadOnlyDictionary<string, Position<long>> Positions { get; init; }
+
+        /// <summary>
+        /// Every item named by a clue.
+        /// </summary>
+        public required IReadOnlySet<string> Names { get; init; }
+
+        /// <summary>
+        /// Named items that couldn't be placed, and why.
+        /// </summary>
+        public required IReadOnlyList<UnplacedItem> Unplaced { get; init; }
+
+        /// <summary>
+        /// Items given by an absolute position rather than worked out.
+        /// </summary>
+        public required IReadOnlySet<string> Given { get; init; }
+
+        /// <summary>
+        /// Item worked out from → item, for every placed pair.
+        /// </summary>
+        public required IReadOnlyList<(string From, string To)> Links { get; init; }
+    }
+
+    private ItemMap? Map { get; set; }
+
+    private static ItemMap BuildMap(IReadOnlyList<Clue> clues)
+    {
+        var positions = Puzzle7er.ResolveAll(clues);
+        var names = clues.Select(clue => clue.Name).ToHashSet();
+        return new ItemMap
+        {
+            Positions = positions,
+            Names = names,
+            Unplaced = Puzzle7er.Unplaced(clues, positions),
+            Given = clues.OfType<AtClue>().Select(clue => clue.Name).ToHashSet(),
+            Links = clues
+                .SelectMany(clue => Puzzle7er.Sources(clue).Select(source => (From: source, To: clue.Name)))
+                .Where(link => positions.ContainsKey(link.From) && positions.ContainsKey(link.To))
+                .Distinct()
+                .ToList(),
+        };
+    }
+
+    private string ItemColor(string name) =>
+        name == Target
+            ? "#d62728"
+            : Map?.Given.Contains(name) == true
+                ? "#1f77b4"
+                : "#e8c547";
+
+    /// <summary>
+    /// A round 1, 2 or 5 × 10ⁿ step giving roughly ten grid lines across <paramref name="span"/>.
+    /// </summary>
+    private static long TickStep(long span)
+    {
+        var raw = span / 10.0;
+        var power = Math.Pow(10, Math.Floor(Math.Log10(raw)));
+        var step = new[] { 1, 2, 5, 10 }.Select(factor => factor * power).First(candidate => candidate >= raw);
+        return Math.Max(1, (long)step);
+    }
+
+    /// <summary>
+    /// Multiples of <paramref name="step"/> from <paramref name="min"/> to <paramref name="max"/>.
+    /// </summary>
+    private static IEnumerable<long> Ticks(long min, long max, long step)
+    {
+        var first = (long)Math.Ceiling(min / (double)step) * step;
+        return Enumerable
+            .Range(0, (int)((max - first) / step) + 1)
+            .Select(index => first + index * step);
+    }
+
+    /// <summary>
+    /// SVG numbers must use '.', whatever the server's culture.
+    /// </summary>
+    private static string F(double value) => value.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// A centred SVG label. Razor reserves &lt;text&gt;, so it goes out as markup.
+    /// </summary>
+    private static MarkupString Label(double x, double y, object value, double size, string color) =>
+        (MarkupString)$"<text x=\"{F(x)}\" y=\"{F(y)}\" dy=\"{F(size / 3)}\" font-size=\"{F(size)}\" text-anchor=\"middle\" fill=\"{color}\">{System.Net.WebUtility.HtmlEncode(value.ToString())}</text>";
+
     public IEnumerable<string> OnClickPart1(Puzzle p)
     {
         if (p.Input is not null)
         {
-            var result = Puzzle7er.Part1(Puzzle7er.Parse(p.Input));
+            var clues = Puzzle7er.Parse(p.Input);
+            Map = BuildMap(clues);
+            var result = Puzzle7er.Part1(clues);
             p.DebugInfo1 = result;
             p.Result1 = result.Answer;
             yield return p.Result1Str = $"{result.Answer}";
