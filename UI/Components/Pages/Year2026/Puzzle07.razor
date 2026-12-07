@@ -72,6 +72,23 @@
                 </table>
             </details>
         }
+        @if (SharedLabels.Count > 0)
+        {
+            <details>
+                <summary>@SharedLabels.Count points have more than one label (@SharedLabels.Sum(label => label.Names.Count) names)</summary>
+                <table class="table table-sm" style="font-size: 0.85em">
+                    <thead>
+                        <tr><th>Position</th><th>Labels</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var label in SharedLabels)
+                        {
+                            <tr><td>@label.Position</td><td>@string.Join(", ", label.Names)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </details>
+        }
         <svg viewBox="@F(minX - margin) @F(minY - margin) @F(maxX - minX + 2 * margin) @F(maxY - minY + 2 * margin)"
              data-zoomable
              style="width: min(100%, 1200px); background: #111">
@@ -165,6 +182,11 @@
     /// </summary>
     private Position<long>? BuriedAt { get; set; }
 
+    /// <summary>
+    /// Part 2: positions more than one name ends up at.
+    /// </summary>
+    private IReadOnlyList<SharedLabel> SharedLabels { get; set; } = [];
+
     private static ItemMap BuildMap(IReadOnlyList<Clue> clues)
     {
         var positions = Puzzle7er.ResolveAll(clues);
@@ -230,6 +252,7 @@
             var clues = Puzzle7er.Parse(p.Input);
             Map = BuildMap(clues);
             BuriedAt = null;
+            SharedLabels = [];
             var result = Puzzle7er.Part1(clues);
             p.DebugInfo1 = result;
             p.Result1 = result.Answer;
@@ -245,6 +268,7 @@
             var result = Puzzle7er.Part2(clues);
             Map = BuildMap(clues);
             BuriedAt = result.Answer;
+            SharedLabels = result.SharedLabels;
             p.DebugInfo2 = result;
             p.Result2 = result.Answer;
             yield return p.Result2Str = $"{result.Answer.X},{result.Answer.Y} ({string.Join("; ", result.Solutions)})";

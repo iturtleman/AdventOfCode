@@ -136,6 +136,42 @@ public class Puzzle7Tests
         Console.WriteLine(p.Result2Str);
     }
 
+    /// <summary>
+    /// Propagation's records: the two clues about MKVN (between CB and KW, between FQJW and CB) link KW to FQJW at
+    /// offset 0, so they share a root and end up at the same position.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    public async Task TestPropagationLinksKwToFqjw()
+    {
+        var clues = Puzzle7er.Parse(await ReadInput("puzzle07input"));
+
+        var network = Puzzle7Propagation.Propagate(clues);
+
+        Assert.AreEqual(network.Find("FQJW"), network.Find("KW"));
+        Assert.AreEqual(network.PositionOf("FQJW"), network.PositionOf("KW"));
+    }
+
+    /// <summary>
+    /// The example has no two names at one place; every shared position lists at least two names, each once.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("puzzle07_1Exampleinput")]
+    [DataRow("puzzle07input")]
+    public async Task TestSharedLabels(string input)
+    {
+        var clues = Puzzle7er.Parse(await ReadInput(input));
+        var network = Puzzle7Propagation.Propagate(clues);
+
+        var shared = Puzzle7Propagation.SharedLabels(clues, network);
+
+        Assert.IsTrue(shared.All(label => label.Names.Count > 1 && label.Names.Distinct().Count() == label.Names.Count));
+        Assert.IsTrue(shared.All(label => label.Names.All(name => network.PositionOf(name) == label.Position)));
+        Assert.AreEqual(input == "puzzle07input", shared.Count > 0, string.Join("; ", shared.Take(5)));
+        Console.WriteLine($"{shared.Count} shared positions, {shared.Sum(label => label.Names.Count)} names");
+    }
+
     private async Task<string> ReadInput(string input)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");

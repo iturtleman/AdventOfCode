@@ -8,7 +8,8 @@ Advent of Code solutions for several years in one .NET 8 solution (`AdventOfCode
 - `AdventOfCode{YYYY}Tests/` — MSTest, project `AdventOfCode{YYYY}.Tests.csproj`. References `UI` and `TestHelpers`; embeds `../AdventOfCode{YYYY}/Data/**/*`.
 - `Helpers/` — shared, namespace `AdventOfCode.Helpers` (`Grid`, `Position`, `Range`, `MathExtensions.Mod`, …). Used by every year; add new shared helpers here rather than copying them into a year project.
 - `TestHelpers/` — `Assembly.GetStream(name)` (suffix match on resource name), JSON comparison helpers. Global using `AdventOfCode.TestHelpers` in every test project.
-- `UI/` — pages in `UI/Components/Pages/Year{YYYY}/Puzzle{NN}.razor`. `UI.csproj` auto-references every `../**/*.csproj` except `UI`, `*Tests`, `TestHelpers`.
+- `UI/` — pages in `UI/Components/Pages/Year{YYYY}/Puzzle{NN}.razor`. `UI.csproj` auto-references every `../**/*.csproj` except `UI`, `*Tests`, `TestHelpers` and anything under `AIScratchpad/`.
+- `AIScratchpad/` — git-ignored, for AI assistants' throwaway C# prototypes and experiments (prototype in C#, not other languages). Not part of the solution or the UI build.
 
 ## Adding a puzzle (Y = year, D = day, NN = zero-padded day)
 

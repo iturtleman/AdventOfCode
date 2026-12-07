@@ -49,6 +49,11 @@ public readonly record struct Rational
     public static Rational operator /(Rational left, Rational right) =>
         Of(left.Numerator * right.Denominator, left.Denominator * right.Numerator);
 
+    /// <summary>
+    /// The nearest <see cref="double"/>, e.g. for ordering or display; not exact.
+    /// </summary>
+    public double ToDouble() => (double)Numerator / (double)Denominator;
+
     public override string ToString()
     {
         return IsInteger

@@ -200,6 +200,7 @@ public static class Puzzle7er
     [
         ("Gauss-Jordan", SolvePosition),
         ("Z3", SolvePositionZ3),
+        ("Propagation", Puzzle7Propagation.SolvePosition),
     ];
 
     /// <summary>
@@ -218,6 +219,7 @@ public static class Puzzle7er
             Answer = solutions[0].Answer ?? throw new InvalidOperationException($"The clues don't pin down {BuriedUnder}."),
             Clues = clues,
             Solutions = solutions,
+            SharedLabels = Puzzle7Propagation.SharedLabels(clues, Puzzle7Propagation.Propagate(clues)),
         };
     }
 
@@ -360,7 +362,7 @@ public static class Puzzle7er
     /// <summary>
     /// One clue as a linear equation. Terms naming the same thing twice (`A is between B and B`) are combined.
     /// </summary>
-    private static LinearEquation ToEquation(Clue clue)
+    internal static LinearEquation ToEquation(Clue clue)
     {
         var (terms, right) = clue switch
         {
@@ -519,6 +521,11 @@ public record Puzzle7Result
     /// Part 2 only: each solver's position and how long it took.
     /// </summary>
     public IReadOnlyList<SolverResult> Solutions { get; init; } = [];
+
+    /// <summary>
+    /// Part 2 only: positions more than one name ends up at, from <see cref="Puzzle7Propagation"/>.
+    /// </summary>
+    public IReadOnlyList<SharedLabel> SharedLabels { get; init; } = [];
 
     public override string ToString() => JsonSerializer.Serialize(this);
 }
