@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text.Json;
+using Microsoft.Z3;
 
 public static class Puzzle7er
 {
@@ -186,6 +187,95 @@ public static class Puzzle7er
         return seen;
     }
 
+    /// <summary>
+    /// The item Part 2 asks for: the barrel is buried under the giant X.
+    /// </summary>
+    public const string BuriedUnder = "X";
+
+    /// <summary>
+    /// Where <see cref="BuriedUnder"/> is. Read forwards, the clues can't reach it, but every clue is an equation
+    /// that works both ways, so solving them all together pins it down.
+    /// </summary>
+    public static Puzzle7Result Part2(IReadOnlyList<Clue> clues)
+    {
+        return new Puzzle7Result
+        {
+            Answer = SolvePosition(BuriedUnder, clues) ?? throw new InvalidOperationException($"The clues don't pin down {BuriedUnder}."),
+            Clues = clues,
+        };
+    }
+
+    /// <summary>
+    /// Solve every clue at once as equations, on X and Y separately:
+    /// <list type="bullet">
+    /// <item>`N is at x,y`: N = (x, y)</item>
+    /// <item>`N is dx,dy from F`: N = F + (dx, dy), which also gives F = N - (dx, dy)</item>
+    /// <item>`N is between A and B`: 2N = A + B, which also gives A = 2N - B and B = 2N - A</item>
+    /// </list>
+    /// Many names stay free, but <paramref name="target"/> may still be fixed. Returns its position only when it is
+    /// the same in every solution, otherwise null. Solved over the reals: the free names can need half-units even when
+    /// the target comes out whole.
+    /// </summary>
+    public static Position<long>? SolvePosition(string target, IReadOnlyList<Clue> clues)
+    {
+        using var ctx = new Context();
+        var names = clues
+            .SelectMany(clue => Sources(clue).Append(clue.Name))
+            .ToHashSet();
+        var axes = new[]
+        {
+            new Axis { Variables = names.ToDictionary(name => name, name => (ArithExpr)ctx.MkRealConst($"{name}.x")), Of = position => position.X },
+            new Axis { Variables = names.ToDictionary(name => name, name => (ArithExpr)ctx.MkRealConst($"{name}.y")), Of = position => position.Y },
+        };
+
+        var solver = ctx.MkSolver();
+        solver.Add(clues.SelectMany(clue => axes.Select(axis => Equation(ctx, clue, axis))).ToArray());
+
+        return names.Contains(target) && solver.Check() == Status.SATISFIABLE
+            ? IsOnlySolution(ctx, solver, axes.Select(axis => axis.Variables[target]).ToList())
+            : null;
+    }
+
+    /// <summary>
+    /// The solver's value for <paramref name="target"/>, if ruling it out leaves no solution.
+    /// </summary>
+    private static Position<long>? IsOnlySolution(Context ctx, Solver solver, IReadOnlyList<ArithExpr> target)
+    {
+        var values = target
+            .Select(variable => (RatNum)solver.Model.Eval(variable, true))
+            .ToList();
+        solver.Add(ctx.MkOr(target.Zip(values, (variable, value) => ctx.MkNot(ctx.MkEq(variable, value)))));
+
+        return solver.Check() == Status.UNSATISFIABLE
+            ? values.All(value => value.Denominator.BigInteger.IsOne)
+                ? new Position<long>((long)values[0].Numerator.BigInteger, (long)values[1].Numerator.BigInteger)
+                : throw new InvalidOperationException($"The clues put it at a fraction: {values[0]},{values[1]}.")
+            : null;
+    }
+
+    /// <summary>
+    /// One clue as an equation on one axis.
+    /// </summary>
+    private static BoolExpr Equation(Context ctx, Clue clue, Axis axis)
+    {
+        return clue switch
+        {
+            AtClue at => ctx.MkEq(axis.Variables[at.Name], ctx.MkReal(axis.Of(at.Position))),
+            OffsetClue offset => ctx.MkEq(axis.Variables[offset.Name], ctx.MkAdd(axis.Variables[offset.From], ctx.MkReal(axis.Of(offset.Offset)))),
+            BetweenClue between => ctx.MkEq(ctx.MkMul(ctx.MkReal(2), axis.Variables[between.Name]), ctx.MkAdd(axis.Variables[between.First], axis.Variables[between.Second])),
+            _ => throw new InvalidOperationException($"Unknown clue type: {clue.GetType().Name}"),
+        };
+    }
+
+    /// <summary>
+    /// One axis of the equations: a solver variable per name, and how to read that axis from a position.
+    /// </summary>
+    private record Axis
+    {
+        public required IReadOnlyDictionary<string, ArithExpr> Variables { get; init; }
+
+        public required Func<Position<long>, long> Of { get; init; }
+    }
 }
 
 /// <summary>

@@ -83,17 +83,45 @@ public class Puzzle7Tests
         Assert.AreEqual(Position<long>.Parse(expected), p.Result1, p.DebugInfo1?.ToString());
     }
 
+    /// <summary>
+    /// Cross-check: solving all the clues as equations agrees with Part 1's answer for the shovel.
+    /// </summary>
     [TestMethod]
     [Timeout(30 * 1000)]
-    [DataRow("puzzle07_1Exampleinput", 0L)]
-    //[DataRow("puzzle07input", )]
-    public async Task Part2(string input, long expected)
+    [DataRow("puzzle07_1Exampleinput", "10185,13797")]
+    [DataRow("puzzle07input", "14260,19169")]
+    public async Task TestSolvePositionMatchesPart1(string input, string expected)
+    {
+        var clues = Puzzle7er.Parse(await ReadInput(input));
+
+        Assert.AreEqual(Position<long>.Parse(expected), Puzzle7er.SolvePosition("SHOVEL", clues));
+    }
+
+    /// <summary>
+    /// G (offset from H, which nothing gives) isn't pinned down by the example's clues, so there's no single answer.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    public async Task TestSolvePositionUndetermined()
+    {
+        var clues = Puzzle7er.Parse(await ReadInput("puzzle07_1Exampleinput"));
+
+        Assert.IsNull(Puzzle7er.SolvePosition("G", clues));
+    }
+
+    /// <summary>
+    /// Part 2 has no example (the example has no X).
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("puzzle07input", "14150,13947")]
+    public async Task Part2(string input, string expected)
     {
         var p = new Puzzle { InputFile = input, Input = await ReadInput(input) };
 
         new Puzzle07().OnClickPart2(p).ToList();
 
-        Assert.AreEqual(expected, p.Result2, p.DebugInfo2?.ToString());
+        Assert.AreEqual(Position<long>.Parse(expected), p.Result2, p.DebugInfo2?.ToString());
     }
 
     private async Task<string> ReadInput(string input)
