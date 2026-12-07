@@ -1,6 +1,7 @@
 ﻿namespace AdventOfCode.Helpers;
 
 using System.Diagnostics;
+using System.Globalization;
 using System.Numerics;
 
 [DebuggerDisplay("({X},{Y}, {Z})")]
@@ -32,6 +33,24 @@ public record struct Position<T>(T X, T Y, T Z = default)
     /// </summary>
     public Position<T> TurnClockwise() => new(-Y, X, Z);
 
+
+    /// <summary>
+    /// Parse `x,y` or `x,y,z`; each part may be signed (`+17,-161`) and padded with spaces.
+    /// </summary>
+    public static Position<T> Parse(string s)
+    {
+        var parts = s
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(part => T.Parse(part.Trim(), CultureInfo.InvariantCulture))
+            .ToArray();
+
+        return parts switch
+        {
+            [var x, var y] => new Position<T>(x, y),
+            [var x, var y, var z] => new Position<T>(x, y, z),
+            _ => throw new FormatException($"Expected x,y or x,y,z but got '{s}'."),
+        };
+    }
 
     public T DistanceSquared(Position<T> other)
     {
