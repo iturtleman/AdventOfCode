@@ -1,0 +1,129 @@
+@page "/2026/puzzle-6"
+@using AdventOfCode.Helpers
+@using AdventOfCode2026.Puzzle6
+@using UI.Components.Layout
+
+<Puzzle Year="2026" Title="Puzzle 6"
+        InputFilePattern="puzzle06"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2">
+    @if (Grid is not null)
+    {
+        var positions = Grid.Result.Positions;
+        var minX = positions.Values.Min(position => position.X);
+        var maxX = positions.Values.Max(position => position.X);
+        var minY = positions.Values.Min(position => position.Y);
+        var maxY = positions.Values.Max(position => position.Y);
+        <div>
+            Oriented grid: x @minX..@maxX, y @minY..@maxY.
+            <span style="color: #1f77b4">Anchors</span>, <span style="color: #d62728">light @Grid.Anchors.Light</span>.
+        </div>
+        <svg viewBox="@(minX - Margin) @(minY - Margin) @(maxX - minX + 2 * Margin) @(maxY - minY + 2 * Margin)"
+             style="width: min(100%, @((maxX - minX + 2 * Margin) * CellPixels)px); background: #111">
+            @* Coordinates on all four edges: x along the top and bottom, y along the left and right. *@
+            @foreach (var x in Enumerable.Range(minX, maxX - minX + 1))
+            {
+                @AxisLabel(x, minY - 1, x)
+                @AxisLabel(x, maxY + 1, x)
+            }
+            @foreach (var y in Enumerable.Range(minY, maxY - minY + 1))
+            {
+                @AxisLabel(minX - 1, y, y)
+                @AxisLabel(maxX + 1, y, y)
+            }
+            @foreach (var (light, neighbour) in Grid.Wires)
+            {
+                <line x1="@positions[light].X" y1="@positions[light].Y"
+                      x2="@positions[neighbour].X" y2="@positions[neighbour].Y"
+                      stroke="#555" stroke-width="0.06" />
+            }
+            @foreach (var (light, position) in positions)
+            {
+                <circle cx="@position.X" cy="@position.Y" r="0.32" fill="@LightColor(light)">
+                    <title>@light at @position.X,@position.Y</title>
+                </circle>
+                @* Razor reserves <text>, so the SVG label goes out as markup. *@
+                @((MarkupString)$"<text x=\"{position.X}\" y=\"{position.Y}\" dy=\"0.07\" font-size=\"0.22\" text-anchor=\"middle\" fill=\"#000\">{light}</text>")
+            }
+        </svg>
+    }
+</Puzzle>
+
+@code
+{
+    /// <summary>
+    /// On-screen size of one grid step, before the SVG is shrunk to fit the page.
+    /// </summary>
+    private const int CellPixels = 36;
+
+    /// <summary>
+    /// What Part 2 last unfolded, for drawing.
+    /// </summary>
+    private record GridView
+    {
+        public required Puzzle6Part2Result Result { get; init; }
+
+        public required GridAnchors Anchors { get; init; }
+
+        /// <summary>
+        /// Each wire once, lower light ID first.
+        /// </summary>
+        public required IReadOnlyList<(int Light, int Neighbour)> Wires { get; init; }
+    }
+
+    /// <summary>
+    /// Grid steps of space around the lights: one for the coordinate labels, half a step either side of them.
+    /// </summary>
+    private const double Margin = 1.6;
+
+    private GridView? Grid { get; set; }
+
+    /// <summary>
+    /// A coordinate label centred on grid point (x, y). Razor reserves &lt;text&gt;, so it goes out as markup.
+    /// </summary>
+    private static MarkupString AxisLabel(int x, int y, int value) =>
+        (MarkupString)$"<text x=\"{x}\" y=\"{y}\" dy=\"0.1\" font-size=\"0.3\" text-anchor=\"middle\" fill=\"#aaa\">{value}</text>";
+
+    private string LightColor(int light) =>
+        light == Grid?.Anchors.Light
+            ? "#d62728"
+            : Grid?.Anchors.Positions.ContainsKey(light) == true
+                ? "#1f77b4"
+                : "#e8c547";
+
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var result = Puzzle6er.Part1(Puzzle6er.Parse(p.Input));
+            p.DebugInfo1 = result;
+            p.Result1 = result.Answer;
+            yield return p.Result1Str = $"{result.Answer}";
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var anchors = p.InputFile?.Contains("Example") == true
+                ? Puzzle6er.ExampleAnchors
+                : Puzzle6er.Anchors;
+            var connections = Puzzle6er.Parse(p.Input);
+            var result = Puzzle6er.Part2(connections, anchors);
+            Grid = new GridView
+            {
+                Result = result,
+                Anchors = anchors,
+                Wires = connections
+                    .SelectMany(light => light.Value
+                        .Where(neighbour => light.Key < neighbour)
+                        .Select(neighbour => (light.Key, neighbour)))
+                    .ToList(),
+            };
+            p.DebugInfo2 = result;
+            p.Result2 = result.Answer;
+            yield return p.Result2Str = $"{result.Answer}";
+        }
+    }
+}
