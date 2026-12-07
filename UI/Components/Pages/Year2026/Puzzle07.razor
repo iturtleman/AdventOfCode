@@ -11,10 +11,12 @@
     @if (Map is not null && Map.Positions.Count > 0)
     {
         var positions = Map.Positions;
-        var minX = positions.Values.Min(position => position.X);
-        var maxX = positions.Values.Max(position => position.X);
-        var minY = positions.Values.Min(position => position.Y);
-        var maxY = positions.Values.Max(position => position.Y);
+        @* The Part 2 X is usually off among the items forward reading can't place, so it widens the bounds too. *@
+        var bounds = positions.Values.Concat(BuriedAt is { } buried ? [buried] : []).ToList();
+        var minX = bounds.Min(position => position.X);
+        var maxX = bounds.Max(position => position.X);
+        var minY = bounds.Min(position => position.Y);
+        var maxY = bounds.Max(position => position.Y);
         var span = Math.Max(Math.Max(maxX - minX, maxY - minY), 1);
         var step = TickStep(span);
         var margin = step * 1.2;
@@ -23,7 +25,12 @@
         <div>
             @positions.Count of @Map.Names.Count items placed: x @minX..@maxX, y @minY..@maxY.
             <span style="color: #1f77b4">Given positions</span>, <span style="color: #e8c547">worked out</span>,
-            <span style="color: #d62728">@Target</span>. Grey lines join each item to what it was worked out from.
+            <span style="color: #d62728">@Target</span>
+            @if (BuriedAt is { } buriedAt)
+            {
+                <span>, <span style="color: #2ca02c">✕ Part 2's @Puzzle7er.BuriedUnder at @buriedAt.X,@buriedAt.Y</span></span>
+            }
+            . Grey lines join each item to what it was worked out from.
             Scroll to zoom, drag to pan, double-click to reset.
         </div>
         @if (Map.Unplaced.Count > 0)
@@ -34,7 +41,7 @@
                 <b>@Map.Unplaced.Count items have no position.</b>
                 @if (neverGiven.Count > 0)
                 {
-                    <span>Their clues lead back to @neverGiven.Count name(s) no clue ever gives: <code>@string.Join(", ", neverGiven)</code>.</span>
+                    <span>Their clues lead back to @neverGiven.Count name(s) no clue ever gives.</span>
                 }
                 @if (loops > 0)
                 {
@@ -93,6 +100,22 @@
                 </circle>
                 @Label(position.X, position.Y - dot * 1.5, name, font * 0.7, ItemColor(name))
             }
+            @if (positions.TryGetValue(Target, out var shovel))
+            {
+                @* Drawn after every item so nothing covers it, on Part 1's and Part 2's maps alike. *@
+                <circle cx="@shovel.X" cy="@shovel.Y" r="@F(dot * 4)" fill="none" stroke="#d62728" stroke-width="@F(dot * 1.2)">
+                    <title>Part 1: @Target at @shovel.X,@shovel.Y</title>
+                </circle>
+            }
+            @if (BuriedAt is { } part2)
+            {
+                var arm = dot * 5;
+                <g stroke="#2ca02c" stroke-width="@F(dot * 1.2)" stroke-linecap="round">
+                    <title>Part 2: @Puzzle7er.BuriedUnder at @part2.X,@part2.Y</title>
+                    <line x1="@F(part2.X - arm)" y1="@F(part2.Y - arm)" x2="@F(part2.X + arm)" y2="@F(part2.Y + arm)" />
+                    <line x1="@F(part2.X - arm)" y1="@F(part2.Y + arm)" x2="@F(part2.X + arm)" y2="@F(part2.Y - arm)" />
+                </g>
+            }
         </svg>
     }
 </Puzzle>
@@ -136,6 +159,11 @@
     }
 
     private ItemMap? Map { get; set; }
+
+    /// <summary>
+    /// Part 2's answer, drawn as a green X once Part 2 has run.
+    /// </summary>
+    private Position<long>? BuriedAt { get; set; }
 
     private static ItemMap BuildMap(IReadOnlyList<Clue> clues)
     {
@@ -201,6 +229,7 @@
         {
             var clues = Puzzle7er.Parse(p.Input);
             Map = BuildMap(clues);
+            BuriedAt = null;
             var result = Puzzle7er.Part1(clues);
             p.DebugInfo1 = result;
             p.Result1 = result.Answer;
@@ -212,10 +241,13 @@
     {
         if (p.Input is not null)
         {
-            var result = Puzzle7er.Part2(Puzzle7er.Parse(p.Input));
+            var clues = Puzzle7er.Parse(p.Input);
+            var result = Puzzle7er.Part2(clues);
+            Map = BuildMap(clues);
+            BuriedAt = result.Answer;
             p.DebugInfo2 = result;
             p.Result2 = result.Answer;
-            yield return p.Result2Str = $"{result.Answer}";
+            yield return p.Result2Str = $"{result.Answer.X},{result.Answer.Y} ({string.Join("; ", result.Solutions)})";
         }
     }
 }

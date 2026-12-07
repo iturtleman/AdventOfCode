@@ -3,6 +3,7 @@ namespace AdventOfCode2026.Puzzle7;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
 using Microsoft.Z3;
@@ -193,30 +194,50 @@ public static class Puzzle7er
     public const string BuriedUnder = "X";
 
     /// <summary>
+    /// The ways Part 2 solves the clues, in the order they run. The first one's position is the answer.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Method, Func<string, IReadOnlyList<Clue>, Position<long>?> Solve)> Solvers =
+    [
+        ("Gauss-Jordan", SolvePosition),
+        ("Z3", SolvePositionZ3),
+    ];
+
+    /// <summary>
     /// Where <see cref="BuriedUnder"/> is. Read forwards, the clues can't reach it, but every clue is an equation
-    /// that works both ways, so solving them all together pins it down.
+    /// that works both ways, so solving them all together pins it down. Runs every <see cref="Solvers"/> entry and
+    /// records each one's position and time; the answer is the first's.
     /// </summary>
     public static Puzzle7Result Part2(IReadOnlyList<Clue> clues)
     {
+        var solutions = Solvers
+            .Select(solver => Timed(solver.Method, () => solver.Solve(BuriedUnder, clues)))
+            .ToList();
+
         return new Puzzle7Result
         {
-            Answer = SolvePosition(BuriedUnder, clues) ?? throw new InvalidOperationException($"The clues don't pin down {BuriedUnder}."),
+            Answer = solutions[0].Answer ?? throw new InvalidOperationException($"The clues don't pin down {BuriedUnder}."),
             Clues = clues,
+            Solutions = solutions,
         };
     }
 
     /// <summary>
-    /// Solve every clue at once as equations, on X and Y separately:
-    /// <list type="bullet">
-    /// <item>`N is at x,y`: N = (x, y)</item>
-    /// <item>`N is dx,dy from F`: N = F + (dx, dy), which also gives F = N - (dx, dy)</item>
-    /// <item>`N is between A and B`: 2N = A + B, which also gives A = 2N - B and B = 2N - A</item>
-    /// </list>
-    /// Many names stay free, but <paramref name="target"/> may still be fixed. Returns its position only when it is
-    /// the same in every solution, otherwise null. Solved over the reals: the free names can need half-units even when
-    /// the target comes out whole.
+    /// Run <paramref name="solve"/> and time it.
     /// </summary>
-    public static Position<long>? SolvePosition(string target, IReadOnlyList<Clue> clues)
+    private static SolverResult Timed(string method, Func<Position<long>?> solve)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var answer = solve();
+        return new SolverResult { Method = method, Answer = answer, Elapsed = stopwatch.Elapsed };
+    }
+
+    /// <summary>
+    /// The same equations as <see cref="SolvePosition"/>, handed to Z3 instead. Z3 finds one solution; the target is
+    /// fixed if adding "the target is anywhere else" leaves no solution. Solved over the reals: the free names can
+    /// need half-units even when the target comes out whole. Returns null when it isn't fixed. Throws if it is fixed
+    /// at a fraction.
+    /// </summary>
+    public static Position<long>? SolvePositionZ3(string target, IReadOnlyList<Clue> clues)
     {
         using var ctx = new Context();
         var names = clues
@@ -224,22 +245,22 @@ public static class Puzzle7er
             .ToHashSet();
         var axes = new[]
         {
-            new Axis { Variables = names.ToDictionary(name => name, name => (ArithExpr)ctx.MkRealConst($"{name}.x")), Of = position => position.X },
-            new Axis { Variables = names.ToDictionary(name => name, name => (ArithExpr)ctx.MkRealConst($"{name}.y")), Of = position => position.Y },
+            new Z3Axis { Variables = names.ToDictionary(name => name, name => (ArithExpr)ctx.MkRealConst($"{name}.x")), Of = position => position.X },
+            new Z3Axis { Variables = names.ToDictionary(name => name, name => (ArithExpr)ctx.MkRealConst($"{name}.y")), Of = position => position.Y },
         };
 
         var solver = ctx.MkSolver();
-        solver.Add(clues.SelectMany(clue => axes.Select(axis => Equation(ctx, clue, axis))).ToArray());
+        solver.Add(clues.SelectMany(clue => axes.Select(axis => Z3Equation(ctx, clue, axis))).ToArray());
 
         return names.Contains(target) && solver.Check() == Status.SATISFIABLE
-            ? IsOnlySolution(ctx, solver, axes.Select(axis => axis.Variables[target]).ToList())
+            ? Z3OnlySolution(ctx, solver, axes.Select(axis => axis.Variables[target]).ToList())
             : null;
     }
 
     /// <summary>
     /// The solver's value for <paramref name="target"/>, if ruling it out leaves no solution.
     /// </summary>
-    private static Position<long>? IsOnlySolution(Context ctx, Solver solver, IReadOnlyList<ArithExpr> target)
+    private static Position<long>? Z3OnlySolution(Context ctx, Solver solver, IReadOnlyList<ArithExpr> target)
     {
         var values = target
             .Select(variable => (RatNum)solver.Model.Eval(variable, true))
@@ -254,9 +275,9 @@ public static class Puzzle7er
     }
 
     /// <summary>
-    /// One clue as an equation on one axis.
+    /// One clue as a Z3 equation on one axis.
     /// </summary>
-    private static BoolExpr Equation(Context ctx, Clue clue, Axis axis)
+    private static BoolExpr Z3Equation(Context ctx, Clue clue, Z3Axis axis)
     {
         return clue switch
         {
@@ -268,14 +289,150 @@ public static class Puzzle7er
     }
 
     /// <summary>
-    /// One axis of the equations: a solver variable per name, and how to read that axis from a position.
+    /// One axis of the Z3 equations: a solver variable per name, and how to read that axis from a position.
     /// </summary>
-    private record Axis
+    private record Z3Axis
     {
         public required IReadOnlyDictionary<string, ArithExpr> Variables { get; init; }
 
         public required Func<Position<long>, long> Of { get; init; }
     }
+
+    /// <summary>
+    /// Gauss-Jordan: solve every clue at once as linear equations (x and y share the same left-hand side):
+    /// <list type="bullet">
+    /// <item>`N is at x,y`: N = (x, y)</item>
+    /// <item>`N is dx,dy from F`: N - F = (dx, dy), which also gives F from N</item>
+    /// <item>`N is between A and B`: 2N - A - B = 0, which also gives either end from the other two</item>
+    /// </list>
+    /// Many names stay free, but <paramref name="target"/> may still be fixed: after elimination its row has no free
+    /// names left. Returns null when it isn't fixed. Throws if it is fixed at a fraction.
+    /// </summary>
+    public static Position<long>? SolvePosition(string target, IReadOnlyList<Clue> clues)
+    {
+        return Solve(clues).TryGetValue(target, out var row) && row.Coefficients.Count == 1
+            ? row.X.IsInteger && row.Y.IsInteger
+                ? new Position<long>((long)row.X.Numerator, (long)row.Y.Numerator)
+                : throw new InvalidOperationException($"The clues put {target} at a fraction: {row.X},{row.Y}.")
+            : null;
+    }
+
+    /// <summary>
+    /// Gauss-Jordan elimination, one clue at a time. The result maps each pivot name to its row, scaled so the pivot
+    /// has coefficient 1 and with every other pivot eliminated, so a row's other names are all free. A row that is
+    /// just its pivot is that name's position. Mutable locals are kept inside this function.
+    /// </summary>
+    private static IReadOnlyDictionary<string, LinearEquation> Solve(IReadOnlyList<Clue> clues)
+    {
+        var pivots = new Dictionary<string, LinearEquation>();
+        foreach (var equation in clues.Select(ToEquation))
+        {
+            // Pivot rows hold only their pivot and free names, so substituting each one never brings another pivot back.
+            var reduced = equation.Coefficients.Keys
+                .Where(pivots.ContainsKey)
+                .ToList()
+                .Aggregate(equation, (row, name) => row.Minus(pivots[name], row.Coefficients[name]));
+
+            if (reduced.Coefficients.Count > 0)
+            {
+                var pivot = reduced.Coefficients.Keys.Min(StringComparer.Ordinal)!;
+                var normalized = reduced.DividedBy(reduced.Coefficients[pivot]);
+                var rowsUsingPivot = pivots
+                    .Where(entry => entry.Value.Coefficients.ContainsKey(pivot))
+                    .ToList();
+                foreach (var (name, row) in rowsUsingPivot)
+                {
+                    pivots[name] = row.Minus(normalized, row.Coefficients[pivot]);
+                }
+
+                pivots[pivot] = normalized;
+            }
+            else if (reduced.X.IsZero == false || reduced.Y.IsZero == false)
+            {
+                // 0 = non-zero. (0 = 0 means the clue was already implied by earlier ones.)
+                throw new InvalidOperationException($"The clues contradict each other at: {equation}");
+            }
+        }
+
+        return pivots;
+    }
+
+    /// <summary>
+    /// One clue as a linear equation. Terms naming the same thing twice (`A is between B and B`) are combined.
+    /// </summary>
+    private static LinearEquation ToEquation(Clue clue)
+    {
+        var (terms, right) = clue switch
+        {
+            AtClue at => (new[] { (Name: at.Name, Coefficient: 1L) }, at.Position),
+            OffsetClue offset => (new[] { (Name: offset.Name, Coefficient: 1L), (Name: offset.From, Coefficient: -1L) }, offset.Offset),
+            BetweenClue between => (new[] { (Name: between.Name, Coefficient: 2L), (Name: between.First, Coefficient: -1L), (Name: between.Second, Coefficient: -1L) }, new Position<long>(0, 0)),
+            _ => throw new InvalidOperationException($"Unknown clue type: {clue.GetType().Name}"),
+        };
+
+        return new LinearEquation
+        {
+            Coefficients = terms
+                .GroupBy(term => term.Name, term => term.Coefficient)
+                .Where(group => group.Sum() != 0)
+                .ToDictionary(group => group.Key, group => (Rational)group.Sum()),
+            X = right.X,
+            Y = right.Y,
+        };
+    }
+}
+
+/// <summary>
+/// Σ coefficient × name = (X, Y): one equation shared by both axes, with a right-hand side for each.
+/// Only non-zero coefficients are stored.
+/// </summary>
+public record LinearEquation
+{
+    public required IReadOnlyDictionary<string, Rational> Coefficients { get; init; }
+
+    public required Rational X { get; init; }
+
+    public required Rational Y { get; init; }
+
+    /// <summary>
+    /// This equation minus <paramref name="factor"/> × <paramref name="other"/>, dropping names that cancel out.
+    /// </summary>
+    public LinearEquation Minus(LinearEquation other, Rational factor)
+    {
+        return new LinearEquation
+        {
+            Coefficients = Coefficients.Keys
+                .Union(other.Coefficients.Keys)
+                .Select(name => (Name: name, Value: Coefficient(name) - factor * other.Coefficient(name)))
+                .Where(term => term.Value.IsZero == false)
+                .ToDictionary(term => term.Name, term => term.Value),
+            X = X - factor * other.X,
+            Y = Y - factor * other.Y,
+        };
+    }
+
+    /// <summary>
+    /// Every coefficient and both right-hand sides divided by <paramref name="divisor"/>.
+    /// </summary>
+    public LinearEquation DividedBy(Rational divisor)
+    {
+        return new LinearEquation
+        {
+            Coefficients = Coefficients.ToDictionary(term => term.Key, term => term.Value / divisor),
+            X = X / divisor,
+            Y = Y / divisor,
+        };
+    }
+
+    private Rational Coefficient(string name)
+    {
+        return Coefficients.TryGetValue(name, out var value)
+            ? value
+            : Rational.Zero;
+    }
+
+    public override string ToString() =>
+        $"{string.Join(" + ", Coefficients.Select(term => $"{term.Value}·{term.Key}"))} = ({X}, {Y})";
 }
 
 /// <summary>
@@ -358,6 +515,11 @@ public record Puzzle7Result
     /// </summary>
     public required IReadOnlyList<Clue> Clues { get; init; }
 
+    /// <summary>
+    /// Part 2 only: each solver's position and how long it took.
+    /// </summary>
+    public IReadOnlyList<SolverResult> Solutions { get; init; } = [];
+
     public override string ToString() => JsonSerializer.Serialize(this);
 }
 
@@ -385,4 +547,23 @@ public record UnplacedItem
     /// Following <see cref="WaitingOn"/> back: the names no clue gives at all. Empty when it only waits on a loop.
     /// </summary>
     public required IReadOnlyList<string> NeverGiven { get; init; }
+}
+
+/// <summary>
+/// One Part 2 solver's position for the target (null if it isn't pinned down) and how long it took.
+/// </summary>
+public record SolverResult
+{
+    public required string Method { get; init; }
+
+    public required Position<long>? Answer { get; init; }
+
+    public required TimeSpan Elapsed { get; init; }
+
+    public override string ToString()
+    {
+        return Answer is { } answer
+            ? $"{Method} {answer.X},{answer.Y} in {Elapsed.TotalMilliseconds:F1} ms"
+            : $"{Method} not pinned down, {Elapsed.TotalMilliseconds:F1} ms";
+    }
 }

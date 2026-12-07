@@ -84,7 +84,7 @@ public class Puzzle7Tests
     }
 
     /// <summary>
-    /// Cross-check: solving all the clues as equations agrees with Part 1's answer for the shovel.
+    /// Cross-check: each Part 2 solver agrees with Part 1's answer for the shovel.
     /// </summary>
     [TestMethod]
     [Timeout(30 * 1000)]
@@ -94,11 +94,14 @@ public class Puzzle7Tests
     {
         var clues = Puzzle7er.Parse(await ReadInput(input));
 
-        Assert.AreEqual(Position<long>.Parse(expected), Puzzle7er.SolvePosition("SHOVEL", clues));
+        foreach (var (method, solve) in Puzzle7er.Solvers)
+        {
+            Assert.AreEqual(Position<long>.Parse(expected), solve("SHOVEL", clues), method);
+        }
     }
 
     /// <summary>
-    /// G (offset from H, which nothing gives) isn't pinned down by the example's clues, so there's no single answer.
+    /// G (offset from H, which nothing gives) isn't pinned down by the example's clues, so no solver gives an answer.
     /// </summary>
     [TestMethod]
     [Timeout(30 * 1000)]
@@ -106,7 +109,10 @@ public class Puzzle7Tests
     {
         var clues = Puzzle7er.Parse(await ReadInput("puzzle07_1Exampleinput"));
 
-        Assert.IsNull(Puzzle7er.SolvePosition("G", clues));
+        foreach (var (method, solve) in Puzzle7er.Solvers)
+        {
+            Assert.IsNull(solve("G", clues), method);
+        }
     }
 
     /// <summary>
@@ -122,6 +128,12 @@ public class Puzzle7Tests
         new Puzzle07().OnClickPart2(p).ToList();
 
         Assert.AreEqual(Position<long>.Parse(expected), p.Result2, p.DebugInfo2?.ToString());
+        foreach (var solution in ((Puzzle7Result)p.DebugInfo2!).Solutions)
+        {
+            Assert.AreEqual(Position<long>.Parse(expected), solution.Answer, solution.ToString());
+        }
+
+        Console.WriteLine(p.Result2Str);
     }
 
     private async Task<string> ReadInput(string input)
