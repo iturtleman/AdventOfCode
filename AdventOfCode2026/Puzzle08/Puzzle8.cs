@@ -129,6 +129,8 @@ public static class Puzzle8er
         /// last index read: (r − 1) +(r − 1) = 2r − 2
         /// </code>
         /// The second <c>r − 1</c> is there because <c>r</c> letters starting at <c>s</c> end at <c>s + r − 1</c>, not <c>s + r</c>.
+        /// Each step forward in the block is one step back in the source, so letter j is a copy of index <c>(2r − 2) − j</c>.
+        /// Note: without the reversal it would be <c>(r − 1) + j</c>.
         return 2 * round - 2 - locationWithinCurrentRound;
     }
 
