@@ -165,21 +165,12 @@ public static class Puzzle8er
     /// </summary>
     private static long RoundOf(long pastSeed)
     {
-        // the square root estimate can be one out either way at this size, so nudge it into place
-        var round = (long)((Math.Sqrt(8.0 * pastSeed + 1) - 1) / 2) + 1;
-
-        // wiggle down
-        while (HowManyCharactersAddedPerRound(round - 1) > pastSeed)
-        {
-            round--;
-        }
-
-        // wiggle up
-        while (HowManyCharactersAddedPerRound(round) <= pastSeed)
-        {
-            round++;
-        }
-
+        // the square root estimate can be one out either way at this size, so check its neighbours too
+        // yes purposefully truncate
+        var estimate = (long)((Math.Sqrt(8.0 * pastSeed + 1) - 1) / 2) + 1;
+        var round = new[] { estimate - 1, estimate, estimate + 1 }
+            .First(round => HowManyCharactersAddedPerRound(round - 1) <= pastSeed
+                && pastSeed < HowManyCharactersAddedPerRound(round));
         return round;
     }
 
