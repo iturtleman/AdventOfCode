@@ -95,26 +95,41 @@ public static class Puzzle8er
     /// The character at 0-based <paramref name="position"/> of the fully grown string, without building it.
     /// <para>
     /// Round <c>r</c> (from 1) appends the reverse of the <c>r</c> characters starting at index <c>r − 1</c>, so
-    /// after round <c>r</c> the string is <c>seed.Length + r(r + 1)/2</c> long. Character <c>j</c> of round
-    /// <c>r</c>'s block is a copy of index <c>(r − 1) + (r − 1 − j)</c>, which is roughly the square root of
+    /// after round <c>r</c> the string is <code>seed.Length + r(r + 1)/2</code> long. Character <c>j</c> of round
+    /// <c>r</c>'s block is a copy of index <code>(r − 1) + (r − 1 − j)</code>, which is roughly the square root of
     /// <paramref name="position"/>, so a handful of steps reach the seed.
     /// </para>
     /// </summary>
+    /// <param name="seed">Password Seed</param>
+    /// <param name="position">position of the character we are looking for</param>
     public static char CharAt(string seed, long position)
     {
         return position < seed.Length
+            // position is within seed => our answer
             ? seed[(int)position]
-            : CharAt(seed, GetCharPosition(position - seed.Length));
+            // have to iterate the algorithm to get the reduced character
+            : CharAt(seed, ReduceToSeedCharacter(position - seed.Length));
     }
 
     /// <summary>
-    /// For a character <paramref name="pastSeed"/> places after the seed, the index it was copied from.
+    /// Iterate the algoritm until we get an index contained within <see cref="seed"/>
     /// </summary>
-    private static long GetCharPosition(long pastSeed)
+    /// <param name="locationInPreviousLoop">The index of the character in the previous loop, which is the current loop's block.</param>
+    private static long ReduceToSeedCharacter(long locationInPreviousLoop)
     {
-        var round = RoundOf(pastSeed);
-        var withinRound = pastSeed - HowManyCharactersAddedPerRound(round - 1);
-        return 2 * round - 2 - withinRound;
+        // round where the answer is found
+        var round = RoundOf(locationInPreviousLoop);
+        // expand to the round and seek to the specific character within the round's block, which is a copy of a character from the previous loop
+        var locationWithinCurrentRound = locationInPreviousLoop - HowManyCharactersAddedPerRound(round - 1);
+
+        /// the actual algorithm that "gets the reversed string"
+        /// basically  In round  <c>r</c>, cursor is  <c>r − 1</c> and  <c>i</c> is  <c>r</c>. So round  <c>r</c> reads  <c>r</c> letters starting at index  <c>r − 1</c>:
+        /// <code>
+        /// first index read: r − 1
+        /// last index read: (r − 1) +(r − 1) = 2r − 2
+        /// </code>
+        /// The second <c>r − 1</c> is there because <c>r</c> letters starting at <c>s</c> end at <c>s + r − 1</c>, not <c>s + r</c>.
+        return 2 * round - 2 - locationWithinCurrentRound;
     }
 
     /// <summary>
