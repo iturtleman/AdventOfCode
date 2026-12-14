@@ -67,16 +67,117 @@ public static class Puzzle9er
     }
 
     /// <summary>
-    /// TODO: part 1 rules.
+    /// How long a board takes to print, in microseconds: every trace's base time from <see cref="PrintTimes"/> times
+    /// its <see cref="PositionFactor"/>. Obstructions and damaged tiles add nothing.
+    /// </summary>
+    public static long PrintTime(Grid<char> board)
+    {
+        return board
+            .Where(tile => PrintTimes.ContainsKey(tile.Value))
+            .Sum(tile => PrintTimes[tile.Value] * PositionFactor(tile.Position));
+    }
+
+    /// <summary>
+    /// 1, plus 1 per tile above this one, plus 1000 per tile to its left: <c>1 + y + 1000x</c>.
+    /// </summary>
+    public static long PositionFactor(Position<int> position) => 1 + position.Y + 1000L * position.X;
+
+    /// <summary>
+    /// Fill in every damaged trace whose shape can be deduced, then estimate the print time of the traces known.
     /// </summary>
     public static Puzzle9Result Part1(Grid<char> grid)
     {
+        var repaired = Repair(grid);
+
         return new Puzzle9Result
         {
-            Answer = 0,
-            Grid = grid.ToString(),
+            Answer = PrintTime(repaired),
+            Grid = repaired.ToString(),
         };
     }
+
+    /// <summary>
+    /// The board with each damaged trace replaced by its shape when only one shape fits; the rest stay damaged.
+    /// <para>
+    /// Every tile that isn't an obstruction is a trace connecting in exactly two directions (one of the six shapes),
+    /// and connections must agree: a trace connects right exactly when the tile to its right connects left. Nothing
+    /// connects off the board or into an obstruction. Each damaged tile starts with all six shapes as candidates; each
+    /// round drops any candidate a neighbour can't agree with, until a round drops nothing.
+    /// </para>
+    /// </summary>
+    public static Grid<char> Repair(Grid<char> board)
+    {
+        var start = board
+            .Where(tile => tile.Value != Obstruction)
+            .ToDictionary(
+                tile => tile.Position,
+                tile => tile.Value == Damaged
+                    ? Shapes
+                    : [tile.Value]);
+
+        var settled = Narrowings(start).Last();
+
+        return new Grid<char>(board.Select(tile => new GridData<char>
+        {
+            Position = tile.Position,
+            Value = settled.TryGetValue(tile.Position, out var candidates) && candidates.Count == 1
+                ? candidates[0]
+                : tile.Value,
+        }));
+    }
+
+    /// <summary>
+    /// The six trace shapes.
+    /// </summary>
+    private static readonly IReadOnlyList<char> Shapes = [.. Connections.Keys];
+
+    private static readonly IReadOnlyList<Position<int>> Directions = [Up, Down, Left, Right];
+
+    /// <summary>
+    /// The candidates after each round, until a round removes nothing. Throws if a tile runs out of shapes.
+    /// </summary>
+    private static IEnumerable<IReadOnlyDictionary<Position<int>, IReadOnlyList<char>>> Narrowings(
+        IReadOnlyDictionary<Position<int>, IReadOnlyList<char>> candidates)
+    {
+        var current = candidates;
+        var remaining = int.MaxValue;
+        while (current.Values.Sum(shapes => shapes.Count) < remaining)
+        {
+            yield return current;
+            remaining = current.Values.Sum(shapes => shapes.Count);
+            var previous = current;
+            current = previous.ToDictionary(
+                tile => tile.Key,
+                tile => (IReadOnlyList<char>)[.. tile.Value.Where(shape => Fits(tile.Key, shape, previous))]);
+
+            if (current.Values.Any(shapes => shapes.Count == 0))
+            {
+                throw new InvalidOperationException("No shape fits at least one tile: the board contradicts itself.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="shape"/> at <paramref name="position"/> can agree with all four neighbours: each
+    /// neighbour must have a candidate that connects back exactly when this shape connects to it. Off the board or
+    /// into an obstruction, nothing can connect.
+    /// </summary>
+    private static bool Fits(
+        Position<int> position,
+        char shape,
+        IReadOnlyDictionary<Position<int>, IReadOnlyList<char>> candidates)
+    {
+        return Directions.All(direction =>
+        {
+            var connects = Connects(shape, direction);
+            var back = new Position<int>(-direction.X, -direction.Y);
+            return candidates.TryGetValue(position + direction, out var neighbour)
+                ? neighbour.Any(other => Connects(other, back) == connects)
+                : connects == false;
+        });
+    }
+
+    private static bool Connects(char shape, Position<int> direction) => Connections[shape].Contains(direction);
 
     /// <summary>
     /// TODO: part 2 rules.

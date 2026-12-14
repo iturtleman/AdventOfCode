@@ -10,16 +10,72 @@ using UI.Components.Pages.Year2026;
 public class Puzzle9Tests
 {
     /// <summary>
-    /// The example board once every damaged trace is repaired.
+    /// How long each repaired board takes to print: example 1 repaired, a single loop around one obstruction, and
+    /// example 2 repaired.
     /// </summary>
-    private const string RepairedExample = """
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("""
         F-7#F7
         L.....
         F..JF.
         L..7..
         F.....
         L-J#LJ
-        """;
+        """, 290521L)]
+    [DataRow("""
+        F-7
+        |#|
+        L-J
+        """, 50104L)]
+    [DataRow("""
+        F7F-.....7
+        |||F..|L..
+        ..||FJL-..
+        ...LJF-..J
+        L..7#L..-7
+        F..JF-.F7|
+        |F7#L..|||
+        |||F...JLJ
+        ||||..---7
+        LJLJL----J
+        """, 1853455L)]
+    public void TestPrintTime(string board, long expected)
+    {
+        Assert.AreEqual(expected, Puzzle9er.PrintTime(Puzzle9er.Parse(board)));
+    }
+
+    /// <summary>
+    /// Repairing an example fills in exactly the traces that can be deduced.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("puzzle09_1Exampleinput", """
+        F-7#F7
+        L.....
+        F..JF.
+        L..7..
+        F.....
+        L-J#LJ
+        """)]
+    [DataRow("puzzle09_2Exampleinput", """
+        F7F-.....7
+        |||F..|L..
+        ..||FJL-..
+        ...LJF-..J
+        L..7#L..-7
+        F..JF-.F7|
+        |F7#L..|||
+        |||F...JLJ
+        ||||..---7
+        LJLJL----J
+        """)]
+    public async Task TestRepairExample(string input, string expected)
+    {
+        var repaired = Puzzle9er.Repair(Puzzle9er.Parse(await ReadInput(input)));
+
+        Assert.AreEqual(Puzzle9er.Parse(expected).ToString(), repaired.ToString());
+    }
 
     [TestMethod]
     [Timeout(30 * 1000)]
@@ -35,14 +91,34 @@ public class Puzzle9Tests
     }
 
     /// <summary>
-    /// The repaired example keeps every trace the damaged one already had, and fills only damaged tiles.
+    /// A repaired example keeps every trace the damaged one already had, and changes only damaged tiles.
     /// </summary>
     [TestMethod]
     [Timeout(30 * 1000)]
-    public async Task TestRepairedExampleKeepsGivenTraces()
+    [DataRow("puzzle09_1Exampleinput", """
+        F-7#F7
+        L.....
+        F..JF.
+        L..7..
+        F.....
+        L-J#LJ
+        """)]
+    [DataRow("puzzle09_2Exampleinput", """
+        F7F-.....7
+        |||F..|L..
+        ..||FJL-..
+        ...LJF-..J
+        L..7#L..-7
+        F..JF-.F7|
+        |F7#L..|||
+        |||F...JLJ
+        ||||..---7
+        LJLJL----J
+        """)]
+    public async Task TestRepairedExampleKeepsGivenTraces(string input, string repairedBoard)
     {
-        var damaged = Puzzle9er.Parse(await ReadInput("puzzle09_1Exampleinput"));
-        var repaired = Puzzle9er.Parse(RepairedExample);
+        var damaged = Puzzle9er.Parse(await ReadInput(input));
+        var repaired = Puzzle9er.Parse(repairedBoard);
 
         var changed = damaged
             .Where(tile => tile.Value != repaired[tile.Position].Value)
@@ -53,8 +129,9 @@ public class Puzzle9Tests
 
     [TestMethod]
     [Timeout(30 * 1000)]
-    [DataRow("puzzle09_1Exampleinput", 0L)]
-    //[DataRow("puzzle09input", )]
+    [DataRow("puzzle09_1Exampleinput", 290521L)]
+    [DataRow("puzzle09_2Exampleinput", 1853455L)]
+    [DataRow("puzzle09input", 0L)]
     public async Task Part1(string input, long expected)
     {
         var p = new Puzzle { InputFile = input, Input = await ReadInput(input) };
