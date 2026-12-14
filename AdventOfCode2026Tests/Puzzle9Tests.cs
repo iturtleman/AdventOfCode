@@ -77,6 +77,38 @@ public class Puzzle9Tests
         Assert.AreEqual(Puzzle9er.Parse(expected).ToString(), repaired.ToString());
     }
 
+    /// <summary>
+    /// Solving an example gives every tile a shape, with all the traces in one circuit.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("puzzle09_1Exampleinput", """
+        F-7#F7
+        L7|FJ|
+        FJLJFJ
+        L7F7L7
+        FJ|L7|
+        L-J#LJ
+        """)]
+    [DataRow("puzzle09_2Exampleinput", """
+        F7F-7F7F-7
+        |||FJ||L7|
+        ||||FJL-J|
+        |LJLJF---J
+        L--7#L---7
+        F--JF-7F7|
+        |F7#L7||||
+        |||F7|LJLJ
+        |||||L---7
+        LJLJL----J
+        """)]
+    public async Task TestSolveCircuitExample(string input, string expected)
+    {
+        var solved = Puzzle9Circuit.Solve(Puzzle9er.Parse(await ReadInput(input)));
+
+        Assert.AreEqual(Puzzle9er.Parse(expected).ToString(), solved?.ToString());
+    }
+
     [TestMethod]
     [Timeout(30 * 1000)]
     public async Task TestParseExample()
@@ -131,7 +163,7 @@ public class Puzzle9Tests
     [Timeout(30 * 1000)]
     [DataRow("puzzle09_1Exampleinput", 290521L)]
     [DataRow("puzzle09_2Exampleinput", 1853455L)]
-    [DataRow("puzzle09input", 0L)]
+    [DataRow("puzzle09input", 7949369805L)]
     public async Task Part1(string input, long expected)
     {
         var p = new Puzzle { InputFile = input, Input = await ReadInput(input) };
@@ -143,8 +175,9 @@ public class Puzzle9Tests
 
     [TestMethod]
     [Timeout(30 * 1000)]
-    [DataRow("puzzle09_1Exampleinput", 0L)]
-    //[DataRow("puzzle09input", )]
+    [DataRow("puzzle09_1Exampleinput", 662985L)]
+    [DataRow("puzzle09_2Exampleinput", 2663193L)]
+    [DataRow("puzzle09input", 8699156735L)]
     public async Task Part2(string input, long expected)
     {
         var p = new Puzzle { InputFile = input, Input = await ReadInput(input) };

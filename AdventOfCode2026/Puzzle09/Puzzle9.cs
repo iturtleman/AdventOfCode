@@ -180,14 +180,17 @@ public static class Puzzle9er
     private static bool Connects(char shape, Position<int> direction) => Connections[shape].Contains(direction);
 
     /// <summary>
-    /// TODO: part 2 rules.
+    /// Fill in every damaged trace so all the traces form a single circuit, then add up the whole board's print time.
     /// </summary>
     public static Puzzle9Result Part2(Grid<char> grid)
     {
+        var solved = Puzzle9Circuit.Solve(grid)
+            ?? throw new InvalidOperationException("No single circuit fits this board.");
+
         return new Puzzle9Result
         {
-            Answer = 0,
-            Grid = grid.ToString(),
+            Answer = PrintTime(solved),
+            Grid = solved.ToString(),
         };
     }
 }
