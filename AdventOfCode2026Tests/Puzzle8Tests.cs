@@ -51,10 +51,32 @@ public class Puzzle8Tests
         Assert.AreEqual(step + 1, length, "length grows by one");
     }
 
+    /// <summary>
+    /// Tracing a character back to the seed gives the same letter as growing the string round by round.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("abcde")]
+    [DataRow("krdhjtcf")]
+    public void TestCharAtMatchesGrownString(string seed)
+    {
+        var cursor = 0;
+        var length = 1;
+        var grown = seed;
+        while (grown.Length < 5000)
+        {
+            grown = Puzzle8er.ExpoundString(grown, ref cursor, ref length);
+        }
+
+        var traced = new string(Enumerable.Range(0, grown.Length).Select(index => Puzzle8er.CharAt(seed, index)).ToArray());
+
+        Assert.AreEqual(grown, traced);
+    }
+
     [TestMethod]
     [Timeout(30 * 1000)]
     [DataRow("puzzle08_1Exampleinput", "dceacbed")]
-    [DataRow("puzzle08input", "ceacbede")]
+    [DataRow("puzzle08input", "dctjhkfcdrjhdctj")]
     public async Task Part1(string input, string expected)
     {
         var p = new Puzzle { InputFile = input, Input = await ReadInput(input) };
@@ -64,10 +86,26 @@ public class Puzzle8Tests
         Assert.AreEqual(expected, p.Result1, p.DebugInfo1?.ToString());
     }
 
+    /// <summary>
+    /// Part 2's way of reading the password, given Part 1's start (no offset, made 0-based), finds Part 1's answer.
+    /// </summary>
     [TestMethod]
     [Timeout(30 * 1000)]
-    [DataRow("puzzle08_1Exampleinput", "")]
-    //[DataRow("puzzle08input", )]
+    [DataRow("puzzle08_1Exampleinput", "dceacbed")]
+    [DataRow("puzzle08input", "dctjhkfcdrjhdctj")]
+    public async Task TestCalculatePart2WithPart1Start(string input, string expected)
+    {
+        var parsed = Puzzle8er.Parse(await ReadInput(input));
+
+        var actual = Puzzle8er.CalculatePart2(parsed.Seed, parsed.PasswordLength, parsed.StartPos - 1);
+
+        Assert.AreEqual(expected, actual);
+    }
+
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("puzzle08_1Exampleinput", "edebcaac")]
+    [DataRow("puzzle08input", "dctjhkfcdrjhdctj")]
     public async Task Part2(string input, string expected)
     {
         var p = new Puzzle { InputFile = input, Input = await ReadInput(input) };

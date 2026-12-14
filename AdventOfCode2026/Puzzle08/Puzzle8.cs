@@ -62,18 +62,114 @@ public static class Puzzle8er
     }
 
     /// <summary>
-    /// TODO: part 2 rules.
+    /// How far the security protocol change moves the password start.
+    /// </summary>
+    public const long Part2StartOffset = 100_000_000_000_000;
+
+    /// <summary>
+    /// As part 1, but the password starts <see cref="Part2StartOffset"/> further on, far past any string that could
+    /// be built, so each character is traced back to the seed with <see cref="CharAt"/> instead.
     /// </summary>
     public static Puzzle8Result Part2(string seed, int startPos, int passwordLength)
     {
+        var start = startPos - 1 + Part2StartOffset;
+        var res = CalculatePart2(seed, passwordLength, start);
         return new Puzzle8Result
         {
-            Answer = string.Empty,
+            Answer = res,
             Seed = seed,
             StartPos = startPos,
             PasswordLength = passwordLength,
         };
     }
+
+    public static string CalculatePart2(string seed, int passwordLength, long start)
+    {
+        return new string(Enumerable
+            .Range(0, passwordLength)
+            .Select(index => CharAt(seed, start + index))
+            .ToArray());
+    }
+
+    /// <summary>
+    /// The character at 0-based <paramref name="position"/> of the fully grown string, without building it.
+    /// <para>
+    /// Round <c>r</c> (from 1) appends the reverse of the <c>r</c> characters starting at index <c>r − 1</c>, so
+    /// after round <c>r</c> the string is <c>seed.Length + r(r + 1)/2</c> long. Character <c>j</c> of round
+    /// <c>r</c>'s block is a copy of index <c>(r − 1) + (r − 1 − j)</c>, which is roughly the square root of
+    /// <paramref name="position"/>, so a handful of steps reach the seed.
+    /// </para>
+    /// </summary>
+    public static char CharAt(string seed, long position)
+    {
+        return position < seed.Length
+            ? seed[(int)position]
+            : CharAt(seed, GetCharPosition(position - seed.Length));
+    }
+
+    /// <summary>
+    /// For a character <paramref name="pastSeed"/> places after the seed, the index it was copied from.
+    /// </summary>
+    private static long GetCharPosition(long pastSeed)
+    {
+        var round = RoundOf(pastSeed);
+        var withinRound = pastSeed - HowManyCharactersAddedPerRound(round - 1);
+        return 2 * round - 2 - withinRound;
+    }
+
+    /// <summary>
+    /// The round r whose block holds the character.
+    /// 
+    /// Because the length added grows by 1 each round the total string length is effectively quadratic
+    /// 
+    /// The 8 comes from the quadratic formula. RoundOf needs to know how many rounds fit before position m (the code's pastSeed). That means solving "the first r rounds add m letters" for r:
+    /// <code>
+    /// r(r + 1)/2 = m
+    /// r² + r = 2m
+    /// r² + r − 2m = 0
+    /// </code>
+    /// 
+    /// This is a quadratic with a = 1, b = 1, c = −2m. The formula r = (−b + √(b² − 4ac)) / 2a gives:
+    /// 
+    /// <code>
+    /// b² − 4ac = 1 − 4·1·(−2m) = 1 + 8m
+    /// r = (−1 + √(1 + 8m)) / 2
+    /// </code>
+    /// 
+    /// So the 8 is the 4 from 4ac times the 2 that came from clearing the /2 in r(r + 1)/2.
+    /// 
+    /// How the code uses it:
+    /// <code>
+    /// var round = (long)((Math.Sqrt(8.0 * pastSeed + 1) - 1) / 2) + 1;
+    /// </code>
+    /// 
+    /// The formula usually gives a fraction. Truncating it with (long) gives the number of rounds that fully fit before pastSeed.
+    /// The letter is in the next round, hence the + 1.
+    /// </summary>
+    private static long RoundOf(long pastSeed)
+    {
+        // the square root estimate can be one out either way at this size, so nudge it into place
+        var round = (long)((Math.Sqrt(8.0 * pastSeed + 1) - 1) / 2) + 1;
+
+        // wiggle down
+        while (HowManyCharactersAddedPerRound(round - 1) > pastSeed)
+        {
+            round--;
+        }
+
+        // wiggle up
+        while (HowManyCharactersAddedPerRound(round) <= pastSeed)
+        {
+            round++;
+        }
+
+        return round;
+    }
+
+    /// <summary>
+    /// 1 + 2 + … + <paramref name="n"/>: how many characters the first n rounds add.
+    /// </summary>
+    private static long HowManyCharactersAddedPerRound(long n) => n * (n + 1) / 2;
 }
 
 /// <summary>
