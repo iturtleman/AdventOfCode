@@ -27,7 +27,8 @@ public static class Puzzle8er
     }
 
     /// <summary>
-    /// TODO: part 1 rules.
+    /// Grow the seed until it reaches the password, then read <paramref name="passwordLength"/> characters from
+    /// <paramref name="startPos"/>, which counts from 1, not 0.
     /// </summary>
     public static Puzzle8Result Part1(string seed, int startPos, int passwordLength)
     {
@@ -35,7 +36,8 @@ public static class Puzzle8er
 
         return new Puzzle8Result
         {
-            Answer = passwordRoot.Last().Substring(startPos, passwordLength),
+            // the seed alone may already be long enough, so no round runs
+            Answer = passwordRoot.LastOrDefault(seed).Substring(startPos - 1, passwordLength),
             Seed = seed,
             StartPos = startPos,
             PasswordLength = passwordLength,
@@ -47,11 +49,16 @@ public static class Puzzle8er
         var cursor = 0;
         var curr = seed;
         var i = 1;
-        while (curr.Length < startPos + passwordLength)
+        while (curr.Length < startPos - 1 + passwordLength)
         {
-            curr = $"{curr}{curr.Substring(cursor++, i++).Reverse()}";
+            curr = ExpoundString(curr, ref cursor, ref i);
             yield return curr;
         }
+    }
+
+    public static string ExpoundString(string curr, ref int cursor, ref int i)
+    {
+        return $"{curr}{new string(curr.Substring(cursor++, i++).Reverse().ToArray())}";
     }
 
     /// <summary>

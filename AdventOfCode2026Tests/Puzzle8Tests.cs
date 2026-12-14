@@ -22,10 +22,39 @@ public class Puzzle8Tests
         Assert.AreEqual(new Puzzle8Input { Seed = seed, StartPos = startPos, PasswordLength = passwordLength }, parsed);
     }
 
+    /// <summary>
+    /// One round of growing the example seed: step n reverses the n characters starting at n − 1 and appends them,
+    /// then moves the cursor and length on by one each.
+    /// </summary>
     [TestMethod]
     [Timeout(30 * 1000)]
-    [DataRow("puzzle08_1Exampleinput", "")]
-    //[DataRow("puzzle08input", )]
+    [DataRow(1, "abcde", "abcdea")]
+    [DataRow(2, "abcdea", "abcdeacb")]
+    [DataRow(3, "abcdeacb", "abcdeacbedc")]
+    [DataRow(4, "abcdeacbedc", "abcdeacbedccaed")]
+    [DataRow(5, "abcdeacbedccaed", "abcdeacbedccaedebcae")]
+    [DataRow(6, "abcdeacbedccaedebcae", "abcdeacbedccaedebcaecdebca")]
+    [DataRow(7, "abcdeacbedccaedebcaecdebca", "abcdeacbedccaedebcaecdebcaaccdebc")]
+    [DataRow(8, "abcdeacbedccaedebcaecdebcaaccdebc", "abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb")]
+    [DataRow(9, "abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb", "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde")]
+    [DataRow(10, "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde", "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd")]
+    [DataRow(11, "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd", "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc")]
+    public void TestExpoundString(int step, string input, string expected)
+    {
+        var cursor = step - 1;
+        var length = step;
+
+        var actual = Puzzle8er.ExpoundString(input, ref cursor, ref length);
+
+        Assert.AreEqual(expected, actual, $"step {step}");
+        Assert.AreEqual(step, cursor, "cursor moves on by one");
+        Assert.AreEqual(step + 1, length, "length grows by one");
+    }
+
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("puzzle08_1Exampleinput", "dceacbed")]
+    [DataRow("puzzle08input", "ceacbede")]
     public async Task Part1(string input, string expected)
     {
         var p = new Puzzle { InputFile = input, Input = await ReadInput(input) };
