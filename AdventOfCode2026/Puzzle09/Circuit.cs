@@ -115,15 +115,15 @@ public static class Puzzle9Circuit
         while (queue.TryDequeue(out var tile))
         {
             queued[tile] = false;
-            var narrowed = Narrow(layout, result, tile);
-            if (narrowed == 0)
+            var possibleAgreedShapes = GetPosibleShapes(layout, result, tile);
+            if (possibleAgreedShapes == 0)
             {
                 return null;
             }
 
-            if (narrowed != result[tile])
+            if (possibleAgreedShapes != result[tile])
             {
-                result[tile] = narrowed;
+                result[tile] = possibleAgreedShapes;
                 foreach (var neighbour in layout.Neighbours[tile].Where(n => n >= 0 && queued[n] == false))
                 {
                     queued[neighbour] = true;
@@ -139,22 +139,22 @@ public static class Puzzle9Circuit
     /// The shapes at <paramref name="tile"/> that every neighbour can agree with: it connects a way exactly when the
     /// neighbour that way can connect back. Off the board or into an obstruction, it can't connect.
     /// </summary>
-    private static int Narrow(CircuitBoard layout, int[] candidates, int tile)
+    private static int GetPosibleShapes(CircuitBoard layout, int[] candidates, int tile)
     {
         return GridDirectionsExtensions.All.Aggregate(candidates[tile], (mask, direction) =>
         {
             var neighbour = layout.Neighbours[tile][(int)direction];
             var shapesTowardNeighbor = ConnectingShapes[(int)direction];
             var shapesFromNeighborBack = ConnectingShapes[(int)direction.Opposite()];
-            var canConnectBack = ((candidates[neighbour] & shapesFromNeighborBack) != 0 // neighbour can connect back
+            var canConnectBack = ((candidates[neighbour] & shapesFromNeighborBack) != 0 // neighbour can connect back / unknown that is possibly valid
                 ? shapesTowardNeighbor
                 : 0);
-            var neighborCannotNotConnect = ((candidates[neighbour] & ~shapesFromNeighborBack) != 0 // neighbour cannot connect back
+            var neighborCannotNotConnect = ((candidates[neighbour] & ~shapesFromNeighborBack) != 0 // neighbour cannot connect back (is already known to be something that cannot)
                 ? ~shapesTowardNeighbor // negate
                 : 0);
             var allowed = neighbour < 0 // off the board
-                            ? ~shapesTowardNeighbor
-                            : canConnectBack | neighborCannotNotConnect; // canConnect && !ConnectionDisallowed
+                ? ~shapesTowardNeighbor
+                : canConnectBack | neighborCannotNotConnect; // canConnect && !ConnectionDisallowed
             return mask & allowed;
         });
     }
@@ -207,6 +207,9 @@ public static class Puzzle9Circuit
         return false;
     }
 
+    /// <summary>
+    /// Constraints indicate only one possible value (e.g. bit) set.
+    /// </summary>
     private static bool IsDecided(int mask) => BitOperations.PopCount((uint)mask) == 1;
 
     /// <summary>
