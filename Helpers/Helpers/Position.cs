@@ -83,6 +83,12 @@ public record struct Position<T>(T X, T Y, T Z = default)
             Z = final.Z - initial.Z,
         };
     }
+
+    /// <summary>
+    /// This position read as a direction, reversed. A method, not a property: a record prints every property in
+    /// ToString(), and a Position-typed property would print its own Opposite forever (stack overflow).
+    /// </summary>
+    public readonly Position<T> Opposite() => new(-X, -Y, -Z);
 }
 
 public interface IAdditionSubtraction<T> where T : IAdditionSubtraction<T>

@@ -17,26 +17,18 @@ public static class Puzzle9er
     /// </summary>
     public const char Damaged = '.';
 
-    public static readonly Position<int> Up = new(0, -1);
-
-    public static readonly Position<int> Down = new(0, 1);
-
-    public static readonly Position<int> Left = new(-1, 0);
-
-    public static readonly Position<int> Right = new(1, 0);
-
     /// <summary>
-    /// The two neighbours each trace shape connects to. Y grows down, so <see cref="Up"/> is (0, −1).
+    /// The two neighbours each trace shape connects to.
     /// </summary>
-    public static readonly IReadOnlyDictionary<char, IReadOnlyList<Position<int>>> Connections =
-        new Dictionary<char, IReadOnlyList<Position<int>>>
+    public static readonly IReadOnlyDictionary<char, IReadOnlyList<GridDirections>> Connections =
+        new Dictionary<char, IReadOnlyList<GridDirections>>
         {
-            ['|'] = [Up, Down],
-            ['-'] = [Left, Right],
-            ['F'] = [Down, Right],
-            ['7'] = [Down, Left],
-            ['L'] = [Up, Right],
-            ['J'] = [Up, Left],
+            ['|'] = [GridDirections.Up, GridDirections.Down],
+            ['-'] = [GridDirections.Left, GridDirections.Right],
+            ['F'] = [GridDirections.Down, GridDirections.Right],
+            ['7'] = [GridDirections.Down, GridDirections.Left],
+            ['L'] = [GridDirections.Up, GridDirections.Right],
+            ['J'] = [GridDirections.Up, GridDirections.Left],
         };
 
     /// <summary>
@@ -131,8 +123,6 @@ public static class Puzzle9er
     /// </summary>
     private static readonly IReadOnlyList<char> Shapes = [.. Connections.Keys];
 
-    private static readonly IReadOnlyList<Position<int>> Directions = [Up, Down, Left, Right];
-
     /// <summary>
     /// The candidates after each round, until a round removes nothing. Throws if a tile runs out of shapes.
     /// </summary>
@@ -167,17 +157,16 @@ public static class Puzzle9er
         char shape,
         IReadOnlyDictionary<Position<int>, IReadOnlyList<char>> candidates)
     {
-        return Directions.All(direction =>
+        return GridDirectionsExtensions.All.All(direction =>
         {
             var connects = Connects(shape, direction);
-            var back = new Position<int>(-direction.X, -direction.Y);
-            return candidates.TryGetValue(position + direction, out var neighbour)
-                ? neighbour.Any(other => Connects(other, back) == connects)
+            return candidates.TryGetValue(position + direction.ToPosition(), out var neighbour)
+                ? neighbour.Any(other => Connects(other, direction.Opposite()) == connects)
                 : connects == false;
         });
     }
 
-    private static bool Connects(char shape, Position<int> direction) => Connections[shape].Contains(direction);
+    private static bool Connects(char shape, GridDirections direction) => Connections[shape].Contains(direction);
 
     /// <summary>
     /// Fill in every damaged trace so all the traces form a single circuit, then add up the whole board's print time.

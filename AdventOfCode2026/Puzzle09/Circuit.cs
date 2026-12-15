@@ -17,21 +17,14 @@ using System.Numerics;
 /// </summary>
 public static class Puzzle9Circuit
 {
-    /// <summary>
-    /// Up, down, left, right, by index; <see cref="Opposite"/> gives each one's way back.
-    /// </summary>
-    private static readonly Position<int>[] Directions = [Puzzle9er.Up, Puzzle9er.Down, Puzzle9er.Left, Puzzle9er.Right];
-
-    private static readonly int[] Opposite = [1, 0, 3, 2];
-
     private static readonly char[] Shapes = [.. Puzzle9er.Connections.Keys];
 
     private static readonly int AllShapes = (1 << Shapes.Length) - 1;
 
     /// <summary>
-    /// For each direction, the bitmask of shapes that connect that way.
+    /// For each direction, indexed by <c>(int)direction</c>, the bitmask of shapes that connect that way.
     /// </summary>
-    private static readonly int[] ConnectingShapes = Directions
+    private static readonly int[] ConnectingShapes = GridDirectionsExtensions.All
         .Select(direction => Enumerable
             .Range(0, Shapes.Length)
             .Where(shape => Puzzle9er.Connections[Shapes[shape]].Contains(direction))
@@ -43,7 +36,7 @@ public static class Puzzle9Circuit
     /// </summary>
     public static Grid<char>? Solve(Grid<char> board)
     {
-        var layout = Layout.Of(board);
+        var layout = CircuitBoard.Of(board);
         var start = board.Values
             .OrderBy(tile => layout.Index(tile.Position))
             .Select(tile => tile.Value == Puzzle9er.Obstruction
@@ -70,7 +63,7 @@ public static class Puzzle9Circuit
     /// Settle <paramref name="candidates"/> after the tiles in <paramref name="changed"/> changed, then guess the
     /// least certain tile until every tile is decided. Null when no single circuit is possible from here.
     /// </summary>
-    private static int[]? Search(Layout layout, int[] candidates, IEnumerable<int> changed)
+    private static int[]? Search(CircuitBoard layout, int[] candidates, IEnumerable<int> changed)
     {
         var settled = Propagate(layout, candidates, changed);
         if (settled is null || HasClosedSubCircuit(layout, settled))
@@ -108,7 +101,7 @@ public static class Puzzle9Circuit
     /// A copy of <paramref name="candidates"/> with every shape a neighbour can't agree with removed, starting from
     /// <paramref name="changed"/> and revisiting the neighbours of anything that narrows. Null if a tile runs out.
     /// </summary>
-    private static int[]? Propagate(Layout layout, int[] candidates, IEnumerable<int> changed)
+    private static int[]? Propagate(CircuitBoard layout, int[] candidates, IEnumerable<int> changed)
     {
         var result = (int[])candidates.Clone();
         var queued = new bool[result.Length];
@@ -146,21 +139,22 @@ public static class Puzzle9Circuit
     /// The shapes at <paramref name="tile"/> that every neighbour can agree with: it connects a way exactly when the
     /// neighbour that way can connect back. Off the board or into an obstruction, it can't connect.
     /// </summary>
-    private static int Narrow(Layout layout, int[] candidates, int tile)
+    private static int Narrow(CircuitBoard layout, int[] candidates, int tile)
     {
-        return Enumerable.Range(0, Directions.Length).Aggregate(candidates[tile], (mask, direction) =>
+        return GridDirectionsExtensions.All.Aggregate(candidates[tile], (mask, direction) =>
         {
-            var neighbour = layout.Neighbours[tile][direction];
-            var connecting = ConnectingShapes[direction];
-            var back = ConnectingShapes[Opposite[direction]];
-            var allowed = neighbour < 0
-                ? ~connecting
-                : ((candidates[neighbour] & back) != 0
-                        ? connecting
-                        : 0)
-                    | ((candidates[neighbour] & ~back) != 0
-                        ? ~connecting
-                        : 0);
+            var neighbour = layout.Neighbours[tile][(int)direction];
+            var shapesTowardNeighbor = ConnectingShapes[(int)direction];
+            var shapesFromNeighborBack = ConnectingShapes[(int)direction.Opposite()];
+            var canConnectBack = ((candidates[neighbour] & shapesFromNeighborBack) != 0 // neighbour can connect back
+                ? shapesTowardNeighbor
+                : 0);
+            var neighborCannotNotConnect = ((candidates[neighbour] & ~shapesFromNeighborBack) != 0 // neighbour cannot connect back
+                ? ~shapesTowardNeighbor // negate
+                : 0);
+            var allowed = neighbour < 0 // off the board
+                            ? ~shapesTowardNeighbor
+                            : canConnectBack | neighborCannotNotConnect; // canConnect && !ConnectionDisallowed
             return mask & allowed;
         });
     }
@@ -168,7 +162,7 @@ public static class Puzzle9Circuit
     /// <summary>
     /// Whether some loop of decided traces is already closed while other traces are left out of it.
     /// </summary>
-    private static bool HasClosedSubCircuit(Layout layout, int[] candidates)
+    private static bool HasClosedSubCircuit(CircuitBoard layout, int[] candidates)
     {
         var seen = new bool[candidates.Length];
         foreach (var start in Enumerable.Range(0, candidates.Length).Where(tile => IsDecided(candidates[tile])))
@@ -186,9 +180,9 @@ public static class Puzzle9Circuit
             while (stack.TryPop(out var tile))
             {
                 size++;
-                foreach (var direction in Enumerable.Range(0, Directions.Length).Where(direction => (candidates[tile] & ConnectingShapes[direction]) != 0))
+                foreach (var direction in GridDirectionsExtensions.All.Where(direction => (candidates[tile] & ConnectingShapes[(int)direction]) != 0))
                 {
-                    var neighbour = layout.Neighbours[tile][direction];
+                    var neighbour = layout.Neighbours[tile][(int)direction];
                     if (IsDecided(candidates[neighbour]))
                     {
                         if (seen[neighbour] == false)
@@ -218,7 +212,7 @@ public static class Puzzle9Circuit
     /// <summary>
     /// The board flattened to indexes <c>y · Width + x</c>.
     /// </summary>
-    private record Layout
+    private record CircuitBoard
     {
         public required int Width { get; init; }
 
@@ -228,7 +222,8 @@ public static class Puzzle9Circuit
         public required bool[] Blocked { get; init; }
 
         /// <summary>
-        /// Each tile's neighbour in each of <see cref="Directions"/>, or −1 off the board or at an obstruction.
+        /// Each tile's neighbour in each of <see cref="GridDirections"/>, indexed by <c>(int)direction</c>:
+        /// −1 off the board or at an obstruction.
         /// </summary>
         public required int[][] Neighbours { get; init; }
 
@@ -239,7 +234,7 @@ public static class Puzzle9Circuit
 
         public int Index(Position<int> position) => position.Y * Width + position.X;
 
-        public static Layout Of(Grid<char> board)
+        public static CircuitBoard Of(Grid<char> board)
         {
             var width = board.Cols;
             var blocked = board.Values
@@ -247,14 +242,14 @@ public static class Puzzle9Circuit
                 .Select(tile => tile.Value == Puzzle9er.Obstruction)
                 .ToArray();
 
-            return new Layout
+            return new CircuitBoard
             {
                 Width = width,
                 Blocked = blocked,
                 Neighbours = board.Values
                     .OrderBy(tile => tile.Position.Y * width + tile.Position.X)
-                    .Select(tile => Directions
-                        .Select(direction => tile.Position + direction)
+                    .Select(tile => GridDirectionsExtensions.All
+                        .Select(direction => tile.Position + direction.ToPosition())
                         .Select(next => board.InBounds(next) && blocked[next.Y * width + next.X] == false
                             ? next.Y * width + next.X
                             : -1)
