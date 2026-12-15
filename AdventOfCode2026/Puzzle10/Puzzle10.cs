@@ -61,28 +61,29 @@ public static class Puzzle10er
     /// </summary>
     public static long MinimumInstructions(Grid<char> region)
     {
-        var maze = Maze.Of(region);
-        return Areas(maze)
+        var maze = ToMaze(region);
+        return GetAreasViaFloodFill(maze)
             .Sum(area => MinimumInstructions(maze, area));
     }
 
     /// <summary>
     /// The fewest moves for the robots in one connected <paramref name="area"/>: an A* search over where all of them
-    /// stand at once, one robot step per move.
+    /// stand at once (<see cref="RobotManager"/>), one robot step per move.
     /// <para>
-    /// A state is the robots' tile indexes, sorted, as a string of <c>char</c>s (robots are interchangeable, and a
-    /// string hashes and compares cheaply). The estimate is the cheapest way to send each robot to a different
-    /// shelter if they could pass through each other (<see cref="Estimate"/>). It never overestimates, and one move
-    /// changes it by at most 1, so the first goal taken off the queue is the cheapest.
+    /// The estimate is the cheapest way to send each robot to a different shelter if they could pass through each
+    /// other (<see cref="EstimateBestDistanceToShelter"/>). It never overestimates, and one move changes it by at most 1, so the first
+    /// goal taken off the queue is the cheapest.
     /// </para>
     /// </summary>
-    private static long MinimumInstructions(Maze maze, IReadOnlyList<int> area)
+    /// <param name="maze">The maze with <see cref="MazeTile"/>s, so each tile knows which ways a robot can step.</param>
+    /// <param name="area">The tiles of one connected area robots can walk around.</param>
+    private static long MinimumInstructions(Grid<int, MazeTile> maze, IReadOnlyList<GridData<int, MazeTile>> area)
     {
         var robots = area
-            .Where(tile => maze.Tiles[tile].Value.Symbol == Robot)
+            .Where(tile => tile.Value.Symbol == Robot)
             .ToList();
         var shelters = area
-            .Where(tile => maze.Tiles[tile].Value.Symbol == Shelter)
+            .Where(tile => tile.Value.Symbol == Shelter)
             .ToList();
         if (robots.Count == 0)
         {
@@ -95,15 +96,13 @@ public static class Puzzle10er
         }
 
         var distances = shelters
-            .Select(shelter => Distances(maze, shelter))
-            .ToArray();
+            .Select(shelter => GetGridDistancesToShelters(maze, shelter))
+            .ToList();
 
-        var start = new string([.. robots
-            .Select(tile => (char)tile)
-            .Order()]);
-        var startEstimate = Estimate(start, distances);
-        var best = new Dictionary<string, int> { [start] = 0 };
-        var queue = new PriorityQueue<(string State, int Moves), (int Total, int Estimate)>();
+        var start = RobotManager.Of(robots.Select(tile => tile.Position));
+        var startEstimate = EstimateBestDistanceToShelter(start, distances);
+        var best = new Dictionary<RobotManager, int> { [start] = 0 };
+        var queue = new PriorityQueue<(RobotManager State, int Moves), (int Total, int Estimate)>();
         queue.Enqueue((start, 0), (startEstimate, startEstimate));
 
         while (queue.TryDequeue(out var current, out var priority))
@@ -118,12 +117,12 @@ public static class Puzzle10er
                 return current.Moves;
             }
 
-            foreach (var robot in Enumerable.Range(0, current.State.Length))
+            foreach (var robot in current.State.Positions)
             {
-                foreach (var next in maze.Neighbours(current.State[robot])
-                    .Where(tile => current.State.Contains((char)tile) == false))
+                foreach (var next in maze[robot].Neighbours()
+                    .Where(position => !current.State.Positions.Contains(position)))
                 {
-                    var state = Move(current.State, robot, next);
+                    var state = current.State.Move(robot, next);
                     var moves = current.Moves + 1;
                     if (best.TryGetValue(state, out var known) && known <= moves)
                     {
@@ -131,7 +130,7 @@ public static class Puzzle10er
                     }
 
                     best[state] = moves;
-                    var estimate = Estimate(state, distances);
+                    var estimate = EstimateBestDistanceToShelter(state, distances);
                     queue.Enqueue((state, moves), (moves + estimate, estimate));
                 }
             }
@@ -141,43 +140,38 @@ public static class Puzzle10er
     }
 
     /// <summary>
-    /// <paramref name="state"/> with the robot at index <paramref name="robot"/> moved to <paramref name="tile"/>,
-    /// sorted again.
-    /// </summary>
-    private static string Move(string state, int robot, int tile)
-    {
-        var positions = state.ToCharArray();
-        positions[robot] = (char)tile;
-        Array.Sort(positions);
-        return new string(positions);
-    }
-
-    /// <summary>
     /// The fewest moves to give every robot in <paramref name="state"/> its own shelter, ignoring other robots in
     /// the way. <c>cheapest[mask]</c> is the cost of sending the first <c>popcount(mask)</c> robots to the shelters
     /// in <c>mask</c>. 0 exactly when every robot is already on a different shelter.
     /// </summary>
-    private static int Estimate(string state, int[][] distances)
+    private static int EstimateBestDistanceToShelter(RobotManager state, IReadOnlyList<IReadOnlyDictionary<Position<int>, int>> distances)
     {
-        var cheapest = new int[1 << distances.Length];
+        var cheapest = new int[1 << distances.Count];
         Array.Fill(cheapest, int.MaxValue);
         cheapest[0] = 0;
         var result = int.MaxValue;
+
+        // for each combination of shelters, the cheapest way to send the robots to a distinct home
         foreach (var mask in Enumerable.Range(0, cheapest.Length)
             .Where(mask => cheapest[mask] < int.MaxValue))
         {
+            // for each robit estimate the cost to a shelter
             var robot = BitOperations.PopCount((uint)mask);
-            if (robot == state.Length)
+
+            // exit conditon if the robot id is the last one
+            if (robot == state.Positions.Count)
             {
+                // take the best result we have for this robit
                 result = Math.Min(result, cheapest[mask]);
                 continue;
             }
 
-            foreach (var shelter in Enumerable.Range(0, distances.Length)
+            // update costs to each shelter, ignoring other robots in the way
+            foreach (var shelter in Enumerable.Range(0, distances.Count)
                 .Where(shelter => (mask & (1 << shelter)) == 0))
             {
                 var next = mask | (1 << shelter);
-                cheapest[next] = Math.Min(cheapest[next], cheapest[mask] + distances[shelter][state[robot]]);
+                cheapest[next] = Math.Min(cheapest[next], cheapest[mask] + distances[shelter][state.Positions[robot]]);
             }
         }
 
@@ -185,22 +179,19 @@ public static class Puzzle10er
     }
 
     /// <summary>
-    /// Steps from <paramref name="from"/> to every tile, ignoring robots; <see cref="int.MaxValue"/> / 2 where
-    /// unreachable (halved so adding a few never overflows).
+    /// Steps from <paramref name="from"/> to every tile it can reach, ignoring robots.
     /// </summary>
-    private static int[] Distances(Maze maze, int from)
+    private static IReadOnlyDictionary<Position<int>, int> GetGridDistancesToShelters(Grid<int, MazeTile> maze, GridData<int, MazeTile> from)
     {
-        var distances = new int[maze.Tiles.Length];
-        Array.Fill(distances, int.MaxValue / 2);
-        distances[from] = 0;
-        var queue = new Queue<int>([from]);
+        var distances = new Dictionary<Position<int>, int> { [from.Position] = 0 };
+        var queue = new Queue<GridData<int, MazeTile>>([from]);
         while (queue.TryDequeue(out var tile))
         {
-            foreach (var next in maze.Neighbours(tile)
-                .Where(next => distances[next] == int.MaxValue / 2))
+            foreach (var next in tile.Neighbours()
+                .Where(next => !distances.ContainsKey(next)))
             {
-                distances[next] = distances[tile] + 1;
-                queue.Enqueue(next);
+                distances[next] = distances[tile.Position] + 1;
+                queue.Enqueue(maze[next]);
             }
         }
 
@@ -210,28 +201,28 @@ public static class Puzzle10er
     /// <summary>
     /// The tiles of each connected area robots can walk around.
     /// </summary>
-    private static IEnumerable<IReadOnlyList<int>> Areas(Maze maze)
+    private static IEnumerable<IReadOnlyList<GridData<int, MazeTile>>> GetAreasViaFloodFill(Grid<int, MazeTile> maze)
     {
-        var seen = new bool[maze.Tiles.Length];
-        foreach (var start in Enumerable.Range(0, maze.Tiles.Length)
-            .Where(tile => maze.Tiles[tile].Value.Symbol != Crystal))
+        var seen = new HashSet<Position<int>>();
+        foreach (var start in maze.Values
+            .Where(tile => tile.Value.Symbol != Crystal))
         {
-            if (seen[start])
+            if (seen.Contains(start.Position))
             {
                 continue;
             }
 
-            var area = new List<int>();
-            var stack = new Stack<int>([start]);
-            seen[start] = true;
+            var area = new List<GridData<int, MazeTile>>();
+            var stack = new Stack<GridData<int, MazeTile>>([start]);
+            seen.Add(start.Position);
             while (stack.TryPop(out var tile))
             {
                 area.Add(tile);
-                foreach (var next in maze.Neighbours(tile)
-                    .Where(next => seen[next] == false))
+                foreach (var next in tile.Neighbours()
+                    .Where(next => !seen.Contains(next)))
                 {
-                    seen[next] = true;
-                    stack.Push(next);
+                    seen.Add(next);
+                    stack.Push(maze[next]);
                 }
             }
 
@@ -240,75 +231,39 @@ public static class Puzzle10er
     }
 
     /// <summary>
-    /// The region flattened to indexes <c>y · Width + x</c>.
+    /// <paramref name="region"/> with every tile a <see cref="MazeTile"/>, so it knows which ways a robot can step.
     /// </summary>
-    private record Maze
+    private static Grid<int, MazeTile> ToMaze(Grid<char> region)
     {
-        public required int Width { get; init; }
-
-        /// <summary>
-        /// Every tile of the region, at its index.
-        /// </summary>
-        public required GridData<int, MazeTile>[] Tiles { get; init; }
-
-        public int Index(Position<int> position) => position.Y * Width + position.X;
-
-        /// <summary>
-        /// The indexes of the tiles a robot on <paramref name="tile"/> can step to.
-        /// </summary>
-        public IEnumerable<int> Neighbours(int tile)
+        return new Grid<int, MazeTile>(region.Select(tile => new GridData<int, MazeTile>
         {
-            return Tiles[tile].Value.ValidPaths
-                .Select(direction => Index(Tiles[tile].Position + direction.ToPosition()));
-        }
-
-        public static Maze Of(Grid<char> region)
-        {
-            var width = region.Cols;
-
-            return new Maze
+            Position = tile.Position,
+            Value = new MazeTile
             {
-                Width = width,
-                Tiles = [.. region.Values
-                    .OrderBy(tile => tile.Position.Y * width + tile.Position.X)
-                    .Select(tile => new GridData<int, MazeTile>
-                    {
-                        Position = tile.Position,
-                        Value = new MazeTile
-                        {
-                            Symbol = tile.Value,
-                            ValidPaths = tile.Value == Crystal
-                                ? []
-                                : [.. GridDirectionsExtensions.All
-                                    .Where(direction => IsWalkable(region, tile.Position + direction.ToPosition()))],
-                        },
-                    })],
-            };
-        }
-
-        /// <summary>
-        /// Whether <paramref name="position"/> is on the region and not a crystal.
-        /// </summary>
-        private static bool IsWalkable(Grid<char> region, Position<int> position)
-            => region.InBounds(position) && region[position].Value != Crystal;
+                Symbol = tile.Value,
+                ValidPaths = tile.Value == Crystal
+                    ? []
+                    : [.. GridDirectionsExtensions.All
+                        .Where(direction => IsWalkable(region, tile.Position + direction.ToPosition()))],
+            },
+        }));
     }
 
     /// <summary>
-    /// One tile of a <see cref="Maze"/>: what's drawn there, and the ways a robot standing on it can step.
+    /// The positions a robot on <paramref name="tile"/> can step to.
     /// </summary>
-    private record MazeTile
+    private static IEnumerable<Position<int>> Neighbours(this GridData<int, MazeTile> tile)
     {
-        /// <summary>
-        /// The map character: <see cref="Path"/>, <see cref="Crystal"/>, <see cref="Robot"/> or
-        /// <see cref="Shelter"/>.
-        /// </summary>
-        public required char Symbol { get; init; }
-
-        /// <summary>
-        /// The directions whose neighbour is on the region and not a crystal. Empty on a crystal.
-        /// </summary>
-        public required IReadOnlyList<GridDirections> ValidPaths { get; init; }
+        return tile.Value.ValidPaths
+            .Select(direction => tile.Position + direction.ToPosition());
     }
+
+    /// <summary>
+    /// Whether <paramref name="position"/> is on the region and not a crystal.
+    /// </summary>
+    private static bool IsWalkable(Grid<char> region, Position<int> position)
+        => region.InBounds(position) && region[position].Value != Crystal;
+
 
     /// <summary>
     /// The product of every region's <see cref="MinimumInstructions"/>.
@@ -352,4 +307,57 @@ public record Puzzle10Result
     public required IReadOnlyList<long> Instructions { get; init; }
 
     public override string ToString() => JsonSerializer.Serialize(new { Answer, Instructions });
+}
+
+
+/// <summary>
+/// What one tile of the maze holds: its map character, and the ways a robot standing on it can step.
+/// </summary>
+internal sealed record MazeTile
+{
+    /// <summary>
+    /// The map character: <see cref="Puzzle10er.Path"/>, <see cref="Puzzle10er.Crystal"/>,
+    /// <see cref="Puzzle10er.Robot"/> or <see cref="Puzzle10er.Shelter"/>.
+    /// </summary>
+    public required char Symbol { get; init; }
+
+    /// <summary>
+    /// The directions whose neighbour is on the region and not a crystal. Empty on a crystal.
+    /// </summary>
+    public required IReadOnlyList<GridDirections> ValidPaths { get; init; }
+}
+
+/// <summary>
+/// Where every robot in an area stands, sorted (robots are interchangeable)
+/// </summary>
+internal sealed record RobotManager
+{
+    public required IReadOnlyList<Position<int>> Positions { get; init; }
+
+    public static RobotManager Of(IEnumerable<Position<int>> positions)
+    {
+        return new RobotManager
+        {
+            Positions = [.. positions.Order()],
+        };
+    }
+
+    /// <summary>
+    /// This formation with the robot at <paramref name="from"/> moved to <paramref name="to"/>.
+    /// </summary>
+    public RobotManager Move(Position<int> from, Position<int> to)
+    {
+        return Of(Positions
+            .Select(position => position == from
+                ? to
+                : position));
+    }
+
+    public bool Equals(RobotManager? other) => other is not null && Positions.SequenceEqual(other.Positions);
+
+    public override int GetHashCode()
+    {
+        return Positions
+            .Aggregate(0, (hash, position) => HashCode.Combine(hash, position));
+    }
 }

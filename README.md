@@ -121,6 +121,14 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
 - Don't keep state in fields or class-level variables. Pass what a function needs as arguments, and return new values (immutable records, `IReadOnly*` collections) rather than changing shared ones.
 - Prefer LINQ to mutable loops when it reads clearly.
 - Use LINQ method syntax (`.Select`, `.Where`, `.SelectMany`), not query syntax (`from … select`).
+- Put each chained LINQ call on its own indented line. A single call with nothing chained can stay on one line:
+
+  ```csharp
+  foreach (var next in maze.Neighbours(tile)
+      .Where(next => !seen.Contains(next)))
+  ```
+
+- Filter with `.Where` before `.Select` when the filter doesn't need the projected value, so the projection runs on fewer items.
 - Use an expression body (`=>`) for a method only when it's 5 lines or fewer. Longer methods get a block body (`{ … }` with `return`). Lambdas inside LINQ calls are fine. [`AdventOfCode2026/Puzzle03/Puzzle3.cs`](AdventOfCode2026/Puzzle03/Puzzle3.cs) is an example.
 - Write `?:` conditionals with the condition on its own line and `?` and `:` each starting a new, indented line. Indent a nested conditional one level further under its `:`:
 
@@ -149,7 +157,7 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
   return new Puzzle4Result { Instructions = shortest };
   ```
 
-- Prefer positive boolean checks to negative ones. Test `X.Equals(other.X)` and swap the branches, rather than `!X.Equals(other.X)`.
+- Prefer positive boolean checks to negative ones. Test `X.Equals(other.X)` and swap the branches, rather than `!X.Equals(other.X)`. When a negation is needed (e.g. in a `.Where`), write `!x`, not `x == false`.
 - A mutable local inside one function is fine when a hot loop needs it for speed, as long as it doesn't leave that function.
 
 Older puzzles predate this rule. Apply it to new code and to code you change.
