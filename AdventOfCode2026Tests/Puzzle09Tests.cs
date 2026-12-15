@@ -7,7 +7,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2026;
 
 [TestClass]
-public class Puzzle9Tests
+public class Puzzle09Tests
 {
     /// <summary>
     /// How long each repaired board takes to print: example 1 repaired, a single loop around one obstruction, and
@@ -42,7 +42,7 @@ public class Puzzle9Tests
         """, 1853455L)]
     public void TestPrintTime(string board, long expected)
     {
-        Assert.AreEqual(expected, Puzzle9er.PrintTime(Puzzle9er.Parse(board)));
+        Assert.AreEqual(expected, Puzzle09er.PrintTime(Puzzle09er.Parse(board)));
     }
 
     /// <summary>
@@ -72,9 +72,9 @@ public class Puzzle9Tests
         """)]
     public async Task TestRepairExample(string input, string expected)
     {
-        var repaired = Puzzle9er.Repair(Puzzle9er.Parse(await ReadInput(input)));
+        var repaired = Puzzle09er.Repair(Puzzle09er.Parse(await ReadInput(input)));
 
-        Assert.AreEqual(Puzzle9er.Parse(expected).ToString(), repaired.ToString());
+        Assert.AreEqual(Puzzle09er.Parse(expected).ToString(), repaired.ToString());
     }
 
     /// <summary>
@@ -104,22 +104,22 @@ public class Puzzle9Tests
         """)]
     public async Task TestSolveCircuitExample(string input, string expected)
     {
-        var solved = Puzzle9Circuit.Solve(Puzzle9er.Parse(await ReadInput(input)));
+        var solved = Puzzle09Circuit.Solve(Puzzle09er.Parse(await ReadInput(input)));
 
-        Assert.AreEqual(Puzzle9er.Parse(expected).ToString(), solved?.ToString());
+        Assert.AreEqual(Puzzle09er.Parse(expected).ToString(), solved?.ToString());
     }
 
     [TestMethod]
     [Timeout(30 * 1000)]
     public async Task TestParseExample()
     {
-        var grid = Puzzle9er.Parse(await ReadInput("puzzle09_1Exampleinput"));
+        var grid = Puzzle09er.Parse(await ReadInput("puzzle09_1Exampleinput"));
 
         Assert.AreEqual(36, grid.Count);
-        Assert.AreEqual(Puzzle9er.Obstruction, grid[new Position<int>(3, 0)].Value);
+        Assert.AreEqual(Puzzle09er.Obstruction, grid[new Position<int>(3, 0)].Value);
         Assert.AreEqual('F', grid[new Position<int>(0, 2)].Value);
         Assert.AreEqual('7', grid[new Position<int>(3, 3)].Value);
-        Assert.AreEqual(Puzzle9er.Damaged, grid[new Position<int>(5, 5)].Value);
+        Assert.AreEqual(Puzzle09er.Damaged, grid[new Position<int>(5, 5)].Value);
     }
 
     /// <summary>
@@ -149,14 +149,14 @@ public class Puzzle9Tests
         """)]
     public async Task TestRepairedExampleKeepsGivenTraces(string input, string repairedBoard)
     {
-        var damaged = Puzzle9er.Parse(await ReadInput(input));
-        var repaired = Puzzle9er.Parse(repairedBoard);
+        var damaged = Puzzle09er.Parse(await ReadInput(input));
+        var repaired = Puzzle09er.Parse(repairedBoard);
 
         var changed = damaged
             .Where(tile => tile.Value != repaired[tile.Position].Value)
             .ToList();
 
-        Assert.IsTrue(changed.All(tile => tile.Value == Puzzle9er.Damaged), string.Join(", ", changed));
+        Assert.IsTrue(changed.All(tile => tile.Value == Puzzle09er.Damaged), string.Join(", ", changed));
     }
 
     [TestMethod]

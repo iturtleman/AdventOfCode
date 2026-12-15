@@ -6,7 +6,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2026;
 
 [TestClass]
-public class Puzzle4Tests
+public class Puzzle04Tests
 {
     /// <summary>
     /// Cross-check each example line on its own: the minimal text that produces it.
@@ -24,7 +24,7 @@ public class Puzzle4Tests
     [DataRow("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r", "rrovbrgogryybvro")]
     public void TestMinimalInstructions(string line, string expected)
     {
-        var actual = Puzzle4er.GetMinimalInstructionsToProduceBarcode(line);
+        var actual = Puzzle04er.GetMinimalInstructionsToProduceBarcode(line);
 
         Assert.IsTrue(Produces(expected, line), $"expected `{expected}` doesn't produce {line}");
         Assert.AreEqual(expected.Length, actual.Length, $"{line}: expected like `{expected}`, got `{actual}`");
@@ -51,7 +51,7 @@ public class Puzzle4Tests
 
         new Puzzle04().OnClickPart1(p).ToList();
 
-        var result = (Puzzle4Result)p.DebugInfo1!;
+        var result = (Puzzle04Result)p.DebugInfo1!;
         Assert.AreEqual(expected, p.Result1, result.ToString());
     }
 

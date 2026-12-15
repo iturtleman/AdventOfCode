@@ -7,7 +7,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2026;
 
 [TestClass]
-public class Puzzle6Tests
+public class Puzzle06Tests
 {
     /// <summary>
     /// Every connection in the example is bi-directional, so each light lists all lights on either end of its lines.
@@ -25,7 +25,7 @@ public class Puzzle6Tests
     [DataRow(9, new[] { 2, 4, 6 })]
     public async Task TestParse(int light, int[] expected)
     {
-        var connections = Puzzle6er.Parse(await ReadInput("puzzle06_1Exampleinput"));
+        var connections = Puzzle06er.Parse(await ReadInput("puzzle06_1Exampleinput"));
 
         CollectionAssert.AreEqual(expected, connections[light].Order().ToArray(), $"light {light}");
     }
@@ -65,9 +65,9 @@ public class Puzzle6Tests
     [DataRow(9, 10, 21)]
     public async Task TestOrientExample(int light, int x, int y)
     {
-        var connections = Puzzle6er.Parse(await ReadInput("puzzle06_1Exampleinput"));
+        var connections = Puzzle06er.Parse(await ReadInput("puzzle06_1Exampleinput"));
 
-        var positions = Puzzle6er.FindOrientation(Puzzle6er.Unfold(connections), Puzzle6er.ExampleAnchors.Positions);
+        var positions = Puzzle06er.FindOrientation(Puzzle06er.Unfold(connections), Puzzle06er.ExampleAnchors.Positions);
 
         Assert.AreEqual(new Position<int>(x, y), positions[light], $"light {light}");
     }

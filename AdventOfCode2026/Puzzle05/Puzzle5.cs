@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-public static partial class Puzzle5er
+public static partial class Puzzle05er
 {
     /// <summary>
     /// Most buttons the Elves will press for part 1.
@@ -80,10 +80,10 @@ public static partial class Puzzle5er
     /// <summary>
     /// Sum of every distinct value reachable in at most <see cref="MaxPresses"/> presses.
     /// </summary>
-    public static Puzzle5Result Part1(IReadOnlyList<FancyMicrowaveButton> buttons)
+    public static Puzzle05Result Part1(IReadOnlyList<FancyMicrowaveButton> buttons)
     {
         var reachable = Reachable(buttons, MaxPresses);
-        return new Puzzle5Result
+        return new Puzzle05Result
         {
             Answer = reachable.Keys.Sum(),
             Buttons = buttons,
@@ -95,10 +95,10 @@ public static partial class Puzzle5er
     /// Sum of every distinct value reachable in any number of presses, on a screen that shows at most
     /// <see cref="MaxDisplay"/>.
     /// </summary>
-    public static Puzzle5Result Part2(IReadOnlyList<FancyMicrowaveButton> buttons)
+    public static Puzzle05Result Part2(IReadOnlyList<FancyMicrowaveButton> buttons)
     {
         var reachable = Reachable(buttons, int.MaxValue, MaxDisplay);
-        return new Puzzle5Result
+        return new Puzzle05Result
         {
             Answer = reachable.Keys.Sum(),
             Buttons = buttons,
@@ -113,7 +113,7 @@ public static partial class Puzzle5er
 /// <summary>
 /// Answer for one part, plus whatever context is useful in the UI's debug view and test failure messages.
 /// </summary>
-public record Puzzle5Result
+public record Puzzle05Result
 {
     /// <summary>
     /// The puzzle answer.

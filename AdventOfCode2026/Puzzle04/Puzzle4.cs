@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
-public static class Puzzle4er
+public static class Puzzle04er
 {
     /// <summary>
     /// One program per line: waypoint color letters (roygbv) with '?' wildcards.
@@ -89,10 +89,10 @@ public static class Puzzle4er
     /// <summary>
     /// TODO: part 1 rules.
     /// </summary>
-    public static Puzzle4Result Part1(IReadOnlyList<string> programs)
+    public static Puzzle04Result Part1(IReadOnlyList<string> programs)
     {
         var shortest = programs.Select(GetMinimalInstructionsToProduceBarcode).ToList();
-        return new Puzzle4Result
+        return new Puzzle04Result
         {
             Instructions = shortest,
             Programs = programs,
@@ -102,10 +102,10 @@ public static class Puzzle4er
     /// <summary>
     /// The lines are really one very long barcode: join them and find its minimal instructions.
     /// </summary>
-    public static Puzzle4Result Part2(IReadOnlyList<string> programs)
+    public static Puzzle04Result Part2(IReadOnlyList<string> programs)
     {
         var barcode = string.Concat(programs);
-        return new Puzzle4Result
+        return new Puzzle04Result
         {
             Instructions = [GetMinimalInstructionsToProduceBarcode(barcode)],
             Programs = [barcode],
@@ -116,7 +116,7 @@ public static class Puzzle4er
 /// <summary>
 /// Answer for one part, plus whatever context is useful in the UI's debug view and test failure messages.
 /// </summary>
-public record Puzzle4Result
+public record Puzzle04Result
 {
     /// <summary>
     /// Minimal instructions for each program (line).

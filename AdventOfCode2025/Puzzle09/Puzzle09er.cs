@@ -6,14 +6,14 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 
-public class Puzzle9er
+public class Puzzle09er
 {
     public const char RedTile = '#';
     public const char Space = '.';
     private readonly Rectangle[] verticalEdges;
     private readonly Rectangle[] horizontalEdges;
 
-    public Puzzle9er(string input)
+    public Puzzle09er(string input)
     {
         var lines = input.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
         var redTiles = InitializeGridData(lines);

@@ -7,7 +7,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2025;
 
 [TestClass]
-public class Puzzle9Tests
+public class Puzzle09Tests
 {
 
     [TestMethod]
@@ -26,7 +26,7 @@ public class Puzzle9Tests
             Input = inputStr,
         };
 
-        var beamer = new Puzzle9er(p.Input);
+        var beamer = new Puzzle09er(p.Input);
         var firstSplitty = firstPos.Split(',');
         var secondSplitty = secondPos.Split(',');
         var rekd = new Rectangle
@@ -54,7 +54,7 @@ public class Puzzle9Tests
             Input = inputStr,
         };
 
-        var beamer = new Puzzle9er(p.Input);
+        var beamer = new Puzzle09er(p.Input);
         var firstSplitty = firstPos.Split(',');
         Assert.AreEqual(expected, beamer.InsidePolygon((int.Parse(firstSplitty[0]), int.Parse(firstSplitty[1]))));
     }
@@ -75,7 +75,7 @@ public class Puzzle9Tests
             Input = inputStr,
         };
 
-        var beamer = new Puzzle9er(p.Input);
+        var beamer = new Puzzle09er(p.Input);
         var firstSplitty = firstPos.Split(',');
         Assert.AreEqual(expected, beamer.OnEdge((int.Parse(firstSplitty[0]), int.Parse(firstSplitty[1]))));
     }
@@ -98,7 +98,7 @@ public class Puzzle9Tests
             Input = inputStr,
         };
 
-        var beamer = new Puzzle9er(p.Input);
+        var beamer = new Puzzle09er(p.Input);
         var firstSplitty = firstPos.Split(',');
         Assert.AreEqual(expected, beamer.VerticalEdgeCrosses(int.Parse(firstSplitty[0]), int.Parse(firstSplitty[1]), int.Parse(firstSplitty[2])));
     }
@@ -121,7 +121,7 @@ public class Puzzle9Tests
             Input = inputStr,
         };
 
-        var beamer = new Puzzle9er(p.Input);
+        var beamer = new Puzzle09er(p.Input);
         var firstSplitty = firstPos.Split(',');
         Assert.AreEqual(expected, beamer.HorizontalEdgeCrosses(int.Parse(firstSplitty[0]), int.Parse(firstSplitty[1]), int.Parse(firstSplitty[2])));
     }

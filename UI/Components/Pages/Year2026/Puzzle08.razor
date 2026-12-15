@@ -13,8 +13,8 @@
     {
         if (p.Input is not null)
         {
-            var input = Puzzle8er.Parse(p.Input);
-            var result = Puzzle8er.Part1(input.Seed, input.StartPos, input.PasswordLength);
+            var input = Puzzle08er.Parse(p.Input);
+            var result = Puzzle08er.Part1(input.Seed, input.StartPos, input.PasswordLength);
             p.DebugInfo1 = result;
             p.Result1 = result.Answer;
             yield return p.Result1Str = $"{result.Answer}";
@@ -25,8 +25,8 @@
     {
         if (p.Input is not null)
         {
-            var input = Puzzle8er.Parse(p.Input);
-            var result = Puzzle8er.Part2(input.Seed, input.StartPos, input.PasswordLength);
+            var input = Puzzle08er.Parse(p.Input);
+            var result = Puzzle08er.Part2(input.Seed, input.StartPos, input.PasswordLength);
             p.DebugInfo2 = result;
             p.Result2 = result.Answer;
             yield return p.Result2Str = $"{result.Answer}";

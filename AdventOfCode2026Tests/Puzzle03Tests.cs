@@ -6,7 +6,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2026;
 
 [TestClass]
-public class Puzzle3Tests
+public class Puzzle03Tests
 {
     [TestMethod]
     [Timeout(30 * 1000)]

@@ -6,7 +6,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2026;
 
 [TestClass]
-public class Puzzle2Tests
+public class Puzzle02Tests
 {
     [TestMethod]
     [DataRow("obbvb", 16)]
@@ -19,7 +19,7 @@ public class Puzzle2Tests
 
         var run = new Puzzle02().OnClickPart1(p).ToList();
 
-        var result = (Puzzle2Result)p.DebugInfo1!;
+        var result = (Puzzle02Result)p.DebugInfo1!;
         Assert.AreEqual((long)expected, p.Result1, result.ToString());
         if (individualVals.Any())
         {
@@ -51,7 +51,7 @@ public class Puzzle2Tests
 
         var run = new Puzzle02().OnClickPart2(p).ToList();
 
-        var result = (Puzzle2Result)p.DebugInfo2!;
+        var result = (Puzzle02Result)p.DebugInfo2!;
         Assert.AreEqual((long)expected, p.Result2, result.ToString());
         if (rearranged.Length > 0)
         {

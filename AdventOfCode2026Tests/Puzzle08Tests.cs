@@ -6,7 +6,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2026;
 
 [TestClass]
-public class Puzzle8Tests
+public class Puzzle08Tests
 {
     /// <summary>
     /// The three "Key: value" lines parse to the seed, password start and password length.
@@ -17,9 +17,9 @@ public class Puzzle8Tests
     [DataRow("puzzle08input", "krdhjtcf", 1589, 16)]
     public async Task TestParse(string input, string seed, int startPos, int passwordLength)
     {
-        var parsed = Puzzle8er.Parse(await ReadInput(input));
+        var parsed = Puzzle08er.Parse(await ReadInput(input));
 
-        Assert.AreEqual(new Puzzle8Input { Seed = seed, StartPos = startPos, PasswordLength = passwordLength }, parsed);
+        Assert.AreEqual(new Puzzle08Input { Seed = seed, StartPos = startPos, PasswordLength = passwordLength }, parsed);
     }
 
     /// <summary>
@@ -44,7 +44,7 @@ public class Puzzle8Tests
         var cursor = step - 1;
         var length = step;
 
-        var actual = Puzzle8er.ExpoundString(input, ref cursor, ref length);
+        var actual = Puzzle08er.ExpoundString(input, ref cursor, ref length);
 
         Assert.AreEqual(expected, actual, $"step {step}");
         Assert.AreEqual(step, cursor, "cursor moves on by one");
@@ -65,10 +65,10 @@ public class Puzzle8Tests
         var grown = seed;
         while (grown.Length < 5000)
         {
-            grown = Puzzle8er.ExpoundString(grown, ref cursor, ref length);
+            grown = Puzzle08er.ExpoundString(grown, ref cursor, ref length);
         }
 
-        var traced = new string(Enumerable.Range(0, grown.Length).Select(index => Puzzle8er.CharAt(seed, index)).ToArray());
+        var traced = new string(Enumerable.Range(0, grown.Length).Select(index => Puzzle08er.CharAt(seed, index)).ToArray());
 
         Assert.AreEqual(grown, traced);
     }
@@ -95,9 +95,9 @@ public class Puzzle8Tests
     [DataRow("puzzle08input", "dctjhkfcdrjhdctj")]
     public async Task TestCalculatePart2WithPart1Start(string input, string expected)
     {
-        var parsed = Puzzle8er.Parse(await ReadInput(input));
+        var parsed = Puzzle08er.Parse(await ReadInput(input));
 
-        var actual = Puzzle8er.CalculatePart2(parsed.Seed, parsed.PasswordLength, parsed.StartPos - 1);
+        var actual = Puzzle08er.CalculatePart2(parsed.Seed, parsed.PasswordLength, parsed.StartPos - 1);
 
         Assert.AreEqual(expected, actual);
     }

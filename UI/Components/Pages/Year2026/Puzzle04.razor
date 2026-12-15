@@ -13,7 +13,7 @@
     {
         if (p.Input is not null)
         {
-            var result = Puzzle4er.Part1(Puzzle4er.Parse(p.Input));
+            var result = Puzzle04er.Part1(Puzzle04er.Parse(p.Input));
             p.DebugInfo1 = result;
             p.Result1 = result.Answer;
             yield return p.Result1Str = $"{result.Answer}";
@@ -24,7 +24,7 @@
     {
         if (p.Input is not null)
         {
-            var result = Puzzle4er.Part2(Puzzle4er.Parse(p.Input));
+            var result = Puzzle04er.Part2(Puzzle04er.Parse(p.Input));
             p.DebugInfo2 = result;
             p.Result2 = result.Answer;
             yield return p.Result2Str = $"{result.Answer}";

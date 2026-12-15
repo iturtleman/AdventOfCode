@@ -20,7 +20,7 @@ public enum Color
     v = 5,
 }
 
-public static class Puzzle2er
+public static class Puzzle02er
 {
     private static readonly Color[] Colors = Enum.GetValues<Color>();
 
@@ -33,7 +33,7 @@ public static class Puzzle2er
     /// The waypoints repeat roygbv forever and the robot starts on r. Each instruction moves it
     /// to the very next waypoint of that color, so every step travels 1–6.
     /// </summary>
-    public static Puzzle2Result Part1(string program)
+    public static Puzzle02Result Part1(string program)
     {
         var position = Color.r;
         var steps = new List<int>(program.Length);
@@ -51,7 +51,7 @@ public static class Puzzle2er
     /// <summary>
     /// Rearrange the program so every move goes as far as possible, then run it as in part 1.
     /// </summary>
-    public static Puzzle2Result Part2(string program) => Part1(RearrangeToLongestPath(program));
+    public static Puzzle02Result Part2(string program) => Part1(RearrangeToLongestPath(program));
 
     /// <summary>
     /// Greedy: from the current waypoint, always take the remaining color that travels furthest.
@@ -92,7 +92,7 @@ public static class Puzzle2er
 /// <param name="Answer">total distance travelled</param>
 /// <param name="Steps">distance travelled for each instruction</param>
 /// <param name="Program">the program that was run (rearranged, for part 2)</param>
-public record Puzzle2Result(long Answer, IReadOnlyList<int> Steps, string Program)
+public record Puzzle02Result(long Answer, IReadOnlyList<int> Steps, string Program)
 {
     public override string ToString() => JsonSerializer.Serialize(new { Answer, Program, Steps });
 }

@@ -1,18 +1,18 @@
-namespace AdventOfCode2025.Tests.Puzzles;
+namespace AdventOfCode2024.Tests.Puzzles;
 
 using System.Diagnostics;
 using System.Text;
 using Newtonsoft.Json;
 using UI.Components.Layout;
-using UI.Components.Pages.Year2025;
+using UI.Components.Pages.Year2024;
 
 [TestClass]
-public class Puzzle4Tests
+public class Puzzle06Tests
 {
 
     [TestMethod]
-    [DataRow("puzzle04_1Exampleinput", 13)]
-    [DataRow("puzzle04input", 1428)]
+    [DataRow("puzzle06_1Exampleinput", 41)]
+    [DataRow("puzzle06input", 4778)]
     public async Task Part1(string input, int expected)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
@@ -21,10 +21,12 @@ public class Puzzle4Tests
         var p = new Puzzle
         {
             Input = inputStr,
+            DelayTime = TimeSpan.Zero,
         };
 
-
-        var sum = new Puzzle04().OnClickPart1(p).ToList();
+        var pNum = new Puzzle06();
+        var steps = pNum.OnClickPart1(p).ToList();
+        var sum = pNum.GuardedRoom!.StepsTaken1;
         Assert.AreEqual(expected, p.Result1, JsonConvert.SerializeObject(new
         {
             input,
@@ -34,8 +36,8 @@ public class Puzzle4Tests
     }
 
     [TestMethod]
-    [DataRow("puzzle04_1Exampleinput", 43)]
-    [DataRow("puzzle04input", 8936)]
+    [DataRow("puzzle06_1Exampleinput", 6)]
+    [DataRow("puzzle06input", 1618)]
     public async Task Part2(string input, int expected)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
@@ -44,10 +46,13 @@ public class Puzzle4Tests
         var p = new Puzzle
         {
             Input = inputStr,
+            DelayTime = TimeSpan.Zero,
+            MaxRunTime = TimeSpan.FromMinutes(5),
         };
 
-
-        var sum = new Puzzle04().OnClickPart2(p).ToList();
+        var pNum = new Puzzle06();
+        var steps = pNum.OnClickPart2(p).ToList();
+        var sum = pNum.GuardedRoom!.StepsTaken1;
         Assert.AreEqual(expected, p.Result2, JsonConvert.SerializeObject(new
         {
             input,

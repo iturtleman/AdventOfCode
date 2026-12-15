@@ -6,19 +6,19 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 
-public static class Puzzle8er
+public static class Puzzle08er
 {
     /// <summary>
     /// "Key: value" lines: Seed, Password start, Password length.
     /// </summary>
-    public static Puzzle8Input Parse(string input)
+    public static Puzzle08Input Parse(string input)
     {
         var values = input
             .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(line => line.Split(':', 2, StringSplitOptions.TrimEntries))
             .ToDictionary(parts => parts[0], parts => parts[1]);
 
-        return new Puzzle8Input
+        return new Puzzle08Input
         {
             Seed = values["Seed"],
             StartPos = int.Parse(values["Password start"], CultureInfo.InvariantCulture),
@@ -30,11 +30,11 @@ public static class Puzzle8er
     /// Grow the seed until it reaches the password, then read <paramref name="passwordLength"/> characters from
     /// <paramref name="startPos"/>, which counts from 1, not 0.
     /// </summary>
-    public static Puzzle8Result Part1(string seed, int startPos, int passwordLength)
+    public static Puzzle08Result Part1(string seed, int startPos, int passwordLength)
     {
         var passwordRoot = ExpoundPasswordFromBasePart1(seed, startPos, passwordLength);
 
-        return new Puzzle8Result
+        return new Puzzle08Result
         {
             // the seed alone may already be long enough, so no round runs
             Answer = passwordRoot.LastOrDefault(seed).Substring(startPos - 1, passwordLength),
@@ -70,11 +70,11 @@ public static class Puzzle8er
     /// As part 1, but the password starts <see cref="Part2StartOffset"/> further on, far past any string that could
     /// be built, so each character is traced back to the seed with <see cref="CharAt"/> instead.
     /// </summary>
-    public static Puzzle8Result Part2(string seed, int startPos, int passwordLength)
+    public static Puzzle08Result Part2(string seed, int startPos, int passwordLength)
     {
         var start = startPos - 1 + Part2StartOffset;
         var res = CalculatePart2(seed, passwordLength, start);
-        return new Puzzle8Result
+        return new Puzzle08Result
         {
             Answer = res,
             Seed = seed,
@@ -183,7 +183,7 @@ public static class Puzzle8er
 /// <summary>
 /// The puzzle input: the seed to grow, and where in the grown string the password sits.
 /// </summary>
-public record Puzzle8Input
+public record Puzzle08Input
 {
     public required string Seed { get; init; }
 
@@ -195,7 +195,7 @@ public record Puzzle8Input
 /// <summary>
 /// Answer for one part, plus whatever context is useful in the UI's debug view and test failure messages.
 /// </summary>
-public record Puzzle8Result
+public record Puzzle08Result
 {
     public required string Answer { get; init; }
 

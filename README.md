@@ -39,7 +39,7 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
    - `puzzle{NN}_1Exampleinput.txt` (further examples: `puzzle{NN}_2Exampleinput.txt`, …)
    - `puzzle{NN}input.txt` (your real input)
 
-2. **Logic** — `AdventOfCode{Y}/Puzzle{NN}/Puzzle{D}.cs`, namespace `AdventOfCode{Y}.Puzzle{D}`, static class `Puzzle{D}er`. Keep it UI-free: a static `Parse`, `Part1` and `Part2`, each returning a small result record holding the answer plus whatever context helps when debugging (override `ToString()` to emit JSON). See [`AdventOfCode2026/Puzzle02/Puzzle2.cs`](AdventOfCode2026/Puzzle02/Puzzle2.cs).
+2. **Logic** — `AdventOfCode{Y}/Puzzle{NN}/Puzzle{D}.cs`, namespace `AdventOfCode{Y}.Puzzle{D}`, static class `Puzzle{NN}er`. Keep it UI-free: a static `Parse`, `Part1` and `Part2`, each returning a small result record holding the answer plus whatever context helps when debugging (override `ToString()` to emit JSON). See [`AdventOfCode2026/Puzzle02/Puzzle2.cs`](AdventOfCode2026/Puzzle02/Puzzle2.cs).
 
 3. **Page** — `UI/Components/Pages/Year{Y}/Puzzle{NN}.razor`:
 
@@ -59,7 +59,7 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
        {
            if (p.Input is not null)
            {
-               var result = Puzzle{D}er.Part1(Puzzle{D}er.Parse(p.Input));
+               var result = Puzzle{NN}er.Part1(Puzzle{NN}er.Parse(p.Input));
                p.DebugInfo1 = result;
                p.Result1 = result.Answer;
                yield return p.Result1Str = $"{result.Answer}";
@@ -71,7 +71,7 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
 
    The handlers are iterators: the `Puzzle` component times them and re-renders after each `yield return`, so a long solve can yield progress. See [`UI/Components/Pages/Year2026/Puzzle02.razor`](UI/Components/Pages/Year2026/Puzzle02.razor).
 
-4. **Tests** — `AdventOfCode{Y}Tests/Puzzle{D}Tests.cs`. Drive the tests through the page so the value you assert is exactly what the UI shows:
+4. **Tests** — `AdventOfCode{Y}Tests/Puzzle{NN}Tests.cs`. Drive the tests through the page so the value you assert is exactly what the UI shows:
 
    ```csharp
    [TestMethod]
@@ -87,7 +87,7 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
 
    When you first set up a day, leave the real-input row commented out with an empty value, `//[DataRow("puzzle{NN}input", )]`, and fill it in once your answer is accepted.
 
-   `ReadInput` reads the embedded file with `GetType().Assembly.GetStream($"{input}.txt")`. See [`AdventOfCode2026Tests/Puzzle2Tests.cs`](AdventOfCode2026Tests/Puzzle2Tests.cs).
+   `ReadInput` reads the embedded file with `GetType().Assembly.GetStream($"{input}.txt")`. See [`AdventOfCode2026Tests/Puzzle02Tests.cs`](AdventOfCode2026Tests/Puzzle02Tests.cs).
 
 ### `Puzzle` component options
 
@@ -110,7 +110,7 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
 
 ## Building and testing
 
-- Run one test class: `dotnet test AdventOfCode2025Tests --filter "FullyQualifiedName~Puzzle6Tests"`.
+- Run one test class: `dotnet test AdventOfCode2025Tests --filter "FullyQualifiedName~Puzzle06Tests"`.
 - **"File is being used by another process"**: Visual Studio or a running UI is holding the DLLs. Build or test into a separate folder instead: `dotnet test AdventOfCode2025Tests -o %TEMP%\aoc-test`.
 - **Slow puzzles**: put `[Timeout(30 * 1000)]` on the test or pass `--blame-hang-timeout 2m`, so a stuck run doesn't hang and keep the DLLs locked.
 
@@ -149,12 +149,12 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
 - Write records with `required` properties using `{ get; init; }`, not positional constructor parameters. Build them with an object initializer:
 
   ```csharp
-  public record Puzzle4Result
+  public record Puzzle04Result
   {
       public required IReadOnlyList<string> Instructions { get; init; }
   }
 
-  return new Puzzle4Result { Instructions = shortest };
+  return new Puzzle04Result { Instructions = shortest };
   ```
 
 - Prefer positive boolean checks to negative ones. Test `X.Equals(other.X)` and swap the branches, rather than `!X.Equals(other.X)`. When a negation is needed (e.g. in a `.Where`), write `!x`, not `x == false`.

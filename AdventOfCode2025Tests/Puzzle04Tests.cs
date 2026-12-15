@@ -1,18 +1,18 @@
-namespace AdventOfCode2024.Tests.Puzzles;
+namespace AdventOfCode2025.Tests.Puzzles;
 
 using System.Diagnostics;
 using System.Text;
 using Newtonsoft.Json;
 using UI.Components.Layout;
-using UI.Components.Pages.Year2024;
+using UI.Components.Pages.Year2025;
 
 [TestClass]
-public class Puzzle5Tests
+public class Puzzle04Tests
 {
 
     [TestMethod]
-    [DataRow("puzzle05_1Exampleinput", 143)]
-    [DataRow("puzzle05input", 6041)]
+    [DataRow("puzzle04_1Exampleinput", 13)]
+    [DataRow("puzzle04input", 1428)]
     public async Task Part1(string input, int expected)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
@@ -24,7 +24,7 @@ public class Puzzle5Tests
         };
 
 
-        var sum = new Puzzle05().OnClickPart1(p).ToList();
+        var sum = new Puzzle04().OnClickPart1(p).ToList();
         Assert.AreEqual(expected, p.Result1, JsonConvert.SerializeObject(new
         {
             input,
@@ -34,8 +34,8 @@ public class Puzzle5Tests
     }
 
     [TestMethod]
-    [DataRow("puzzle05_1Exampleinput", 123)]
-    [DataRow("puzzle05input", 4884)]
+    [DataRow("puzzle04_1Exampleinput", 43)]
+    [DataRow("puzzle04input", 8936)]
     public async Task Part2(string input, int expected)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
@@ -47,7 +47,7 @@ public class Puzzle5Tests
         };
 
 
-        var sum = new Puzzle05().OnClickPart2(p).ToList();
+        var sum = new Puzzle04().OnClickPart2(p).ToList();
         Assert.AreEqual(expected, p.Result2, JsonConvert.SerializeObject(new
         {
             input,

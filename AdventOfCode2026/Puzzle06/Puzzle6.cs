@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
-public static class Puzzle6er
+public static class Puzzle06er
 {
     /// <summary>
     /// Each line is `light-neighbour,neighbour,...`. Connections are bi-directional, so `2-1` and `1-2` are the same edge
@@ -28,7 +28,7 @@ public static class Puzzle6er
     /// <summary>
     /// TODO: part 1 rules.
     /// </summary>
-    public static Puzzle6Result Part1(IReadOnlyDictionary<int, IReadOnlySet<int>> connections)
+    public static Puzzle06Result Part1(IReadOnlyDictionary<int, IReadOnlySet<int>> connections)
     {
         var distanceToEdges = DistancesToEdge(connections);
 
@@ -36,7 +36,7 @@ public static class Puzzle6er
             .OrderByDescending(light => distanceToEdges[light])
             .First();
 
-        return new Puzzle6Result
+        return new Puzzle06Result
         {
             Answer = lengthToEdge,
             Connections = connections,
@@ -125,12 +125,12 @@ public static class Puzzle6er
     /// Unfold the wires into a grid, then flip, rotate and shift it so the anchor lights land on their positions.
     /// The answer is where <see cref="GridAnchors.Light"/> ends up, as `x,y`.
     /// </summary>
-    public static Puzzle6Part2Result Part2(IReadOnlyDictionary<int, IReadOnlySet<int>> connections, GridAnchors anchors)
+    public static Puzzle06Part2Result Part2(IReadOnlyDictionary<int, IReadOnlySet<int>> connections, GridAnchors anchors)
     {
         var positions = FindOrientation(Unfold(connections), anchors.Positions);
         var answer = positions[anchors.Light];
 
-        return new Puzzle6Part2Result
+        return new Puzzle06Part2Result
         {
             Answer = $"{answer.X},{answer.Y}",
             Positions = positions,
@@ -280,7 +280,7 @@ public record GridAnchors
 /// <summary>
 /// Part 2's answer, `x,y`, plus every light's oriented position.
 /// </summary>
-public record Puzzle6Part2Result
+public record Puzzle06Part2Result
 {
     /// <summary>
     /// The asked-for light's coordinates as `x,y`.
@@ -298,7 +298,7 @@ public record Puzzle6Part2Result
 /// <summary>
 /// Answer for one part, plus whatever context is useful in the UI's debug view and test failure messages.
 /// </summary>
-public record Puzzle6Result
+public record Puzzle06Result
 {
     /// <summary>
     /// The puzzle answer.

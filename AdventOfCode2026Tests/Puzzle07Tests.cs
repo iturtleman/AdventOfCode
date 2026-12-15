@@ -7,7 +7,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2026;
 
 [TestClass]
-public class Puzzle7Tests
+public class Puzzle07Tests
 {
     /// <summary>
     /// Each example line parses to the matching kind of clue, in input order.
@@ -16,7 +16,7 @@ public class Puzzle7Tests
     [Timeout(30 * 1000)]
     public async Task TestParseExample()
     {
-        var clues = Puzzle7er.Parse(await ReadInput("puzzle07_1Exampleinput"));
+        var clues = Puzzle07er.Parse(await ReadInput("puzzle07_1Exampleinput"));
 
         Clue[] expected =
         [
@@ -46,7 +46,7 @@ public class Puzzle7Tests
     [DataRow("SHOVEL", "10185,13797")]
     public async Task TestResolveAllExample(string name, string expected)
     {
-        var positions = Puzzle7er.ResolveAll(Puzzle7er.Parse(await ReadInput("puzzle07_1Exampleinput")));
+        var positions = Puzzle07er.ResolveAll(Puzzle07er.Parse(await ReadInput("puzzle07_1Exampleinput")));
 
         Assert.AreEqual(Position<long>.Parse(expected), positions[name], name);
         Assert.IsFalse(positions.ContainsKey("G"));
@@ -59,9 +59,9 @@ public class Puzzle7Tests
     [Timeout(30 * 1000)]
     public async Task TestUnplacedExample()
     {
-        var clues = Puzzle7er.Parse(await ReadInput("puzzle07_1Exampleinput"));
+        var clues = Puzzle07er.Parse(await ReadInput("puzzle07_1Exampleinput"));
 
-        var unplaced = Puzzle7er.Unplaced(clues, Puzzle7er.ResolveAll(clues));
+        var unplaced = Puzzle07er.Unplaced(clues, Puzzle07er.ResolveAll(clues));
 
         Assert.AreEqual(1, unplaced.Count);
         Assert.AreEqual("G", unplaced[0].Name);
@@ -92,9 +92,9 @@ public class Puzzle7Tests
     [DataRow("puzzle07input", "14260,19169")]
     public async Task TestSolvePositionMatchesPart1(string input, string expected)
     {
-        var clues = Puzzle7er.Parse(await ReadInput(input));
+        var clues = Puzzle07er.Parse(await ReadInput(input));
 
-        foreach (var (method, solve) in Puzzle7er.Solvers)
+        foreach (var (method, solve) in Puzzle07er.Solvers)
         {
             Assert.AreEqual(Position<long>.Parse(expected), solve("SHOVEL", clues), method);
         }
@@ -107,9 +107,9 @@ public class Puzzle7Tests
     [Timeout(30 * 1000)]
     public async Task TestSolvePositionUndetermined()
     {
-        var clues = Puzzle7er.Parse(await ReadInput("puzzle07_1Exampleinput"));
+        var clues = Puzzle07er.Parse(await ReadInput("puzzle07_1Exampleinput"));
 
-        foreach (var (method, solve) in Puzzle7er.Solvers)
+        foreach (var (method, solve) in Puzzle07er.Solvers)
         {
             Assert.IsNull(solve("G", clues), method);
         }
@@ -128,7 +128,7 @@ public class Puzzle7Tests
         new Puzzle07().OnClickPart2(p).ToList();
 
         Assert.AreEqual(Position<long>.Parse(expected), p.Result2, p.DebugInfo2?.ToString());
-        foreach (var solution in ((Puzzle7Result)p.DebugInfo2!).Solutions)
+        foreach (var solution in ((Puzzle07Result)p.DebugInfo2!).Solutions)
         {
             Assert.AreEqual(Position<long>.Parse(expected), solution.Answer, solution.ToString());
         }
@@ -144,9 +144,9 @@ public class Puzzle7Tests
     [Timeout(30 * 1000)]
     public async Task TestPropagationLinksKwToFqjw()
     {
-        var clues = Puzzle7er.Parse(await ReadInput("puzzle07input"));
+        var clues = Puzzle07er.Parse(await ReadInput("puzzle07input"));
 
-        var network = Puzzle7Propagation.Propagate(clues);
+        var network = Puzzle07Propagation.Propagate(clues);
 
         Assert.AreEqual(network.Find("FQJW"), network.Find("KW"));
         Assert.AreEqual(network.PositionOf("FQJW"), network.PositionOf("KW"));
@@ -161,10 +161,10 @@ public class Puzzle7Tests
     [DataRow("puzzle07input")]
     public async Task TestSharedLabels(string input)
     {
-        var clues = Puzzle7er.Parse(await ReadInput(input));
-        var network = Puzzle7Propagation.Propagate(clues);
+        var clues = Puzzle07er.Parse(await ReadInput(input));
+        var network = Puzzle07Propagation.Propagate(clues);
 
-        var shared = Puzzle7Propagation.SharedLabels(clues, network);
+        var shared = Puzzle07Propagation.SharedLabels(clues, network);
 
         Assert.IsTrue(shared.All(label => label.Names.Count > 1 && label.Names.Distinct().Count() == label.Names.Count));
         Assert.IsTrue(shared.All(label => label.Names.All(name => network.PositionOf(name) == label.Position)));

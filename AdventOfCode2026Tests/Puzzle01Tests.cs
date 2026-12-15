@@ -6,7 +6,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2026;
 
 [TestClass]
-public class Puzzle1Tests
+public class Puzzle01Tests
 {
     [TestMethod]
     [DataRow("puzzle01_1Exampleinput", 186276, 76, 57, 43)]

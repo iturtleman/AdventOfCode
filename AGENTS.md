@@ -13,15 +13,15 @@ Advent of Code solutions for several years in one .NET 8 solution (`AdventOfCode
 
 ## Adding a puzzle (Y = year, D = day, NN = zero-padded day)
 
-Copy the 2026 Puzzle 2 pattern; it is the reference for all four pieces.
+Copy the 2026 Puzzle 2 pattern; it is the reference for all four pieces. Every class and record named after a day uses the two-digit day: `Puzzle09er`, `Puzzle09Result`, `Puzzle09Tests`, `Puzzle09Circuit`, never `Puzzle9…`.
 
 1. Inputs: `AdventOfCode{Y}/Data/puzzle{NN}_1Exampleinput.txt` (more: `_2Exampleinput`), `puzzle{NN}input.txt`. Check whether they already exist before creating them — inputs may be added ahead of the code — and leave existing ones untouched (see Rules).
-2. Logic: `AdventOfCode{Y}/Puzzle{NN}/Puzzle{D}.cs`, namespace `AdventOfCode{Y}.Puzzle{D}`, static class `Puzzle{D}er`. Static `Parse` / `Part1` / `Part2`, no UI types, returning a result record (answer + debug context, JSON `ToString()`). Reference: `AdventOfCode2026/Puzzle02/Puzzle2.cs`.
+2. Logic: `AdventOfCode{Y}/Puzzle{NN}/Puzzle{D}.cs`, namespace `AdventOfCode{Y}.Puzzle{D}`, static class `Puzzle{NN}er`. Static `Parse` / `Part1` / `Part2`, no UI types, returning a result record (answer + debug context, JSON `ToString()`). Reference: `AdventOfCode2026/Puzzle02/Puzzle2.cs`.
 3. Page: `UI/Components/Pages/Year{Y}/Puzzle{NN}.razor` with `@page "/{Y}/puzzle-{D}"` and `<Puzzle Year="{Y}" Title="Puzzle {D}" InputFilePattern="puzzle{NN}" OnClickcPart1=… OnClickcPart2=…>`. Handlers are `IEnumerable<object>` iterators that set `p.Result1`, `p.Result1Str`, `p.DebugInfo1` (part 2: `…2`) and `yield return`. Reference: `UI/Components/Pages/Year2026/Puzzle02.razor`.
    - Nav discovery (`UI/PuzzleCatalog.cs`) requires namespace ending `.Year{YYYY}`, class name matching `^Puzzle\d+$`, and an `@page` route. A page missing any of these silently won't appear.
-4. Tests: `AdventOfCode{Y}Tests/Puzzle{D}Tests.cs`. Drive through the page (`new Puzzle { Input = … }`, `new Puzzle{NN}().OnClickPart1(p).ToList()`, assert `p.Result1`) so the asserted value is what the UI shows. DataRows: each example, then the real input. When initializing a day, include the real-input row commented out with an empty expected value (`//[DataRow("puzzle{NN}input", )]`) in both Part1 and Part2; uncomment it once the user gives the accepted answer. Reference: `AdventOfCode2026Tests/Puzzle2Tests.cs`.
+4. Tests: `AdventOfCode{Y}Tests/Puzzle{NN}Tests.cs`. Drive through the page (`new Puzzle { Input = … }`, `new Puzzle{NN}().OnClickPart1(p).ToList()`, assert `p.Result1`) so the asserted value is what the UI shows. DataRows: each example, then the real input. When initializing a day, include the real-input row commented out with an empty expected value (`//[DataRow("puzzle{NN}input", )]`) in both Part1 and Part2; uncomment it once the user gives the accepted answer. Reference: `AdventOfCode2026Tests/Puzzle02Tests.cs`.
 
-Older puzzles (2024, 2025) don't all follow this naming (e.g. `GuardMapper`, `Puzzle10er`). Match the existing file when editing one; use the convention above for new ones.
+Older puzzles (2024, 2025) don't all follow this naming (e.g. `GuardMapper`). Match the existing file when editing one; use the convention above for new ones.
 
 ## Adding a year
 
@@ -30,7 +30,7 @@ Copy `AdventOfCode2026.csproj` and `AdventOfCode2026.Tests.csproj` (+ `GlobalUsi
 ## Build and test
 
 - `dotnet build AdventOfCode.sln`; `dotnet run --project UI`.
-- `dotnet test AdventOfCode{Y}Tests --filter "FullyQualifiedName~Puzzle{D}Tests"` — run the narrowest scope that proves the change.
+- `dotnet test AdventOfCode{Y}Tests --filter "FullyQualifiedName~Puzzle{NN}Tests"` — run the narrowest scope that proves the change.
 - The user often has Visual Studio and/or the UI running, which locks `bin/` DLLs. Build and test into a temp folder: `dotnet build <proj> -o <temp dir>` / `dotnet test <proj> -o <temp dir>`.
 - Always bound runs of puzzle tests: `--blame-hang-timeout 2m`, or `[Timeout]` on each test method (MSTest 3.3 rejects it on a class). A hung test host keeps DLLs locked and blocks the user's build.
 

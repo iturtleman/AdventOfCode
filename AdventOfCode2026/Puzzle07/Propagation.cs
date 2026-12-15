@@ -22,7 +22,7 @@ using System.Linq;
 /// It stops when that changes nothing either.
 /// </para>
 /// </summary>
-public static class Puzzle7Propagation
+public static class Puzzle07Propagation
 {
     /// <summary>
     /// Where <paramref name="target"/> is, if propagation fixes it. Null when it doesn't; throws if it is a fraction.
@@ -42,7 +42,7 @@ public static class Puzzle7Propagation
     public static Network Propagate(IReadOnlyList<Clue> clues)
     {
         var equations = clues
-            .Select(Puzzle7er.ToEquation)
+            .Select(Puzzle07er.ToEquation)
             .ToList();
 
         return Rounds(equations).Last();
@@ -54,7 +54,7 @@ public static class Puzzle7Propagation
     public static IReadOnlyList<SharedLabel> SharedLabels(IReadOnlyList<Clue> clues, Network network)
     {
         return clues
-            .SelectMany(clue => Puzzle7er.Sources(clue).Append(clue.Name))
+            .SelectMany(clue => Puzzle07er.Sources(clue).Append(clue.Name))
             .Distinct()
             .Select(name => (Name: name, Position: network.PositionOf(name)))
             .Where(entry => entry.Position is not null)

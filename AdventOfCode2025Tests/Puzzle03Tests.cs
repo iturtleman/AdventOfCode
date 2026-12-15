@@ -8,7 +8,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2025;
 
 [TestClass]
-public class Puzzle3Tests
+public class Puzzle03Tests
 {
     [TestMethod]
     [DataRow("987654321111119", 99)]

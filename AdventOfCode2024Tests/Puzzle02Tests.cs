@@ -7,7 +7,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2024;
 
 [TestClass]
-public class Puzzle2Tests
+public class Puzzle02Tests
 {
 
     [TestMethod]

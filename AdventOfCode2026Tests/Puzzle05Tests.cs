@@ -7,7 +7,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2026;
 
 [TestClass]
-public class Puzzle5Tests
+public class Puzzle05Tests
 {
     /// <summary>
     /// Cross-check each example line on its own: pressing its buttons from 0 produces its target.
@@ -38,7 +38,7 @@ public class Puzzle5Tests
     [DataRow("[9][9][9]", 999L)]
     public void TestButtons(string buttons, long expected)
     {
-        Assert.AreEqual(expected, Puzzle5er.Run(Puzzle5er.ParseButtons(buttons)), buttons);
+        Assert.AreEqual(expected, Puzzle05er.Run(Puzzle05er.ParseButtons(buttons)), buttons);
     }
 
     /// <summary>
@@ -90,14 +90,14 @@ public class Puzzle5Tests
     [Timeout(30 * 1000)]
     public async Task TestReachableExample()
     {
-        var buttons = Puzzle5er.Parse(await GetType().Assembly.GetManifestResourceStringAsync("puzzle05_1Exampleinput"));
+        var buttons = Puzzle05er.Parse(await GetType().Assembly.GetManifestResourceStringAsync("puzzle05_1Exampleinput"));
 
-        var reachable = Puzzle5er.Reachable(buttons, Puzzle5er.MaxPresses);
+        var reachable = Puzzle05er.Reachable(buttons, Puzzle05er.MaxPresses);
 
         long[] expected = [0, 1, 2, 4, 5, 8, 9, 11, 13, 36, 40, 49, 81, 89, 99, 119, 121, 143, 729, 819, 891, 999];
         CollectionAssert.AreEqual(expected, reachable.Keys.Order().ToArray());
-        Assert.IsTrue(reachable.All(entry => Puzzle5er.Run(entry.Value) == entry.Key));
-        Assert.IsTrue(reachable.Values.All(way => way.Count <= Puzzle5er.MaxPresses));
+        Assert.IsTrue(reachable.All(entry => Puzzle05er.Run(entry.Value) == entry.Key));
+        Assert.IsTrue(reachable.Values.All(way => way.Count <= Puzzle05er.MaxPresses));
     }
 
     [TestMethod]
@@ -125,7 +125,7 @@ public class Puzzle5Tests
     [DataRow(9999L, "oct", 9999L)]
     public void TestPressWithLimit(long value, string button, long expected)
     {
-        Assert.AreEqual(expected, FancyMicrowaveButton.Parse(button).Press(value, Puzzle5er.MaxDisplay), $"{value} [{button}]");
+        Assert.AreEqual(expected, FancyMicrowaveButton.Parse(button).Press(value, Puzzle05er.MaxDisplay), $"{value} [{button}]");
     }
 
     [TestMethod]

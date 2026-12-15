@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
-public static class Puzzle9er
+public static class Puzzle09er
 {
     /// <summary>
     /// An obstruction: no trace can pass through it.
@@ -77,11 +77,11 @@ public static class Puzzle9er
     /// <summary>
     /// Fill in every damaged trace whose shape can be deduced, then estimate the print time of the traces known.
     /// </summary>
-    public static Puzzle9Result Part1(Grid<char> grid)
+    public static Puzzle09Result Part1(Grid<char> grid)
     {
         var repaired = Repair(grid);
 
-        return new Puzzle9Result
+        return new Puzzle09Result
         {
             Answer = PrintTime(repaired),
             Grid = repaired.ToString(),
@@ -171,12 +171,12 @@ public static class Puzzle9er
     /// <summary>
     /// Fill in every damaged trace so all the traces form a single circuit, then add up the whole board's print time.
     /// </summary>
-    public static Puzzle9Result Part2(Grid<char> grid)
+    public static Puzzle09Result Part2(Grid<char> grid)
     {
-        var solved = Puzzle9Circuit.Solve(grid)
+        var solved = Puzzle09Circuit.Solve(grid)
             ?? throw new InvalidOperationException("No single circuit fits this board.");
 
-        return new Puzzle9Result
+        return new Puzzle09Result
         {
             Answer = PrintTime(solved),
             Grid = solved.ToString(),
@@ -187,7 +187,7 @@ public static class Puzzle9er
 /// <summary>
 /// Answer for one part, plus whatever context is useful in the UI's debug view and test failure messages.
 /// </summary>
-public record Puzzle9Result
+public record Puzzle09Result
 {
     public required long Answer { get; init; }
 

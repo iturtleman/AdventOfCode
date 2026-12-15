@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text.Json;
 using Microsoft.Z3;
 
-public static class Puzzle7er
+public static class Puzzle07er
 {
     /// <summary>
     /// One <see cref="Clue"/> per non-empty line.
@@ -24,7 +24,7 @@ public static class Puzzle7er
     /// <summary>
     /// TODO: part 1 rules.
     /// </summary>
-    public static Puzzle7Result Part1(IReadOnlyList<Clue> clues)
+    public static Puzzle07Result Part1(IReadOnlyList<Clue> clues)
     {
         var clueByKey = clues
         .GroupBy(clue => clue.Name)
@@ -32,7 +32,7 @@ public static class Puzzle7er
 
         var shovelPos = ResolvePosition("SHOVEL", clueByKey);
 
-        return new Puzzle7Result
+        return new Puzzle07Result
         {
             Answer = shovelPos ?? throw new ArgumentNullException("no answer found"),
             Clues = clues
@@ -200,7 +200,7 @@ public static class Puzzle7er
     [
         ("Gauss-Jordan", SolvePosition),
         ("Z3", SolvePositionZ3),
-        ("Propagation", Puzzle7Propagation.SolvePosition),
+        ("Propagation", Puzzle07Propagation.SolvePosition),
     ];
 
     /// <summary>
@@ -208,18 +208,18 @@ public static class Puzzle7er
     /// that works both ways, so solving them all together pins it down. Runs every <see cref="Solvers"/> entry and
     /// records each one's position and time; the answer is the first's.
     /// </summary>
-    public static Puzzle7Result Part2(IReadOnlyList<Clue> clues)
+    public static Puzzle07Result Part2(IReadOnlyList<Clue> clues)
     {
         var solutions = Solvers
             .Select(solver => Timed(solver.Method, () => solver.Solve(BuriedUnder, clues)))
             .ToList();
 
-        return new Puzzle7Result
+        return new Puzzle07Result
         {
             Answer = solutions[0].Answer ?? throw new InvalidOperationException($"The clues don't pin down {BuriedUnder}."),
             Clues = clues,
             Solutions = solutions,
-            SharedLabels = Puzzle7Propagation.SharedLabels(clues, Puzzle7Propagation.Propagate(clues)),
+            SharedLabels = Puzzle07Propagation.SharedLabels(clues, Puzzle07Propagation.Propagate(clues)),
         };
     }
 
@@ -505,7 +505,7 @@ public record BetweenClue : Clue
 /// <summary>
 /// Answer for one part, plus whatever context is useful in the UI's debug view and test failure messages.
 /// </summary>
-public record Puzzle7Result
+public record Puzzle07Result
 {
     /// <summary>
     /// The puzzle answer.
@@ -523,7 +523,7 @@ public record Puzzle7Result
     public IReadOnlyList<SolverResult> Solutions { get; init; } = [];
 
     /// <summary>
-    /// Part 2 only: positions more than one name ends up at, from <see cref="Puzzle7Propagation"/>.
+    /// Part 2 only: positions more than one name ends up at, from <see cref="Puzzle07Propagation"/>.
     /// </summary>
     public IReadOnlyList<SharedLabel> SharedLabels { get; init; } = [];
 

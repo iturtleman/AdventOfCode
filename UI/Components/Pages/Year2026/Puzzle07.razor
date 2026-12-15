@@ -28,7 +28,7 @@
             <span style="color: #d62728">@Target</span>
             @if (BuriedAt is { } buriedAt)
             {
-                <span>, <span style="color: #2ca02c">✕ Part 2's @Puzzle7er.BuriedUnder at @buriedAt.X,@buriedAt.Y</span></span>
+                <span>, <span style="color: #2ca02c">✕ Part 2's @Puzzle07er.BuriedUnder at @buriedAt.X,@buriedAt.Y</span></span>
             }
             . Grey lines join each item to what it was worked out from.
             Scroll to zoom, drag to pan, double-click to reset.
@@ -128,7 +128,7 @@
             {
                 var arm = dot * 5;
                 <g stroke="#2ca02c" stroke-width="@F(dot * 1.2)" stroke-linecap="round">
-                    <title>Part 2: @Puzzle7er.BuriedUnder at @part2.X,@part2.Y</title>
+                    <title>Part 2: @Puzzle07er.BuriedUnder at @part2.X,@part2.Y</title>
                     <line x1="@F(part2.X - arm)" y1="@F(part2.Y - arm)" x2="@F(part2.X + arm)" y2="@F(part2.Y + arm)" />
                     <line x1="@F(part2.X - arm)" y1="@F(part2.Y + arm)" x2="@F(part2.X + arm)" y2="@F(part2.Y - arm)" />
                 </g>
@@ -189,16 +189,16 @@
 
     private static ItemMap BuildMap(IReadOnlyList<Clue> clues)
     {
-        var positions = Puzzle7er.ResolveAll(clues);
+        var positions = Puzzle07er.ResolveAll(clues);
         var names = clues.Select(clue => clue.Name).ToHashSet();
         return new ItemMap
         {
             Positions = positions,
             Names = names,
-            Unplaced = Puzzle7er.Unplaced(clues, positions),
+            Unplaced = Puzzle07er.Unplaced(clues, positions),
             Given = clues.OfType<AtClue>().Select(clue => clue.Name).ToHashSet(),
             Links = clues
-                .SelectMany(clue => Puzzle7er.Sources(clue).Select(source => (From: source, To: clue.Name)))
+                .SelectMany(clue => Puzzle07er.Sources(clue).Select(source => (From: source, To: clue.Name)))
                 .Where(link => positions.ContainsKey(link.From) && positions.ContainsKey(link.To))
                 .Distinct()
                 .ToList(),
@@ -249,11 +249,11 @@
     {
         if (p.Input is not null)
         {
-            var clues = Puzzle7er.Parse(p.Input);
+            var clues = Puzzle07er.Parse(p.Input);
             Map = BuildMap(clues);
             BuriedAt = null;
             SharedLabels = [];
-            var result = Puzzle7er.Part1(clues);
+            var result = Puzzle07er.Part1(clues);
             p.DebugInfo1 = result;
             p.Result1 = result.Answer;
             yield return p.Result1Str = $"{result.Answer}";
@@ -264,8 +264,8 @@
     {
         if (p.Input is not null)
         {
-            var clues = Puzzle7er.Parse(p.Input);
-            var result = Puzzle7er.Part2(clues);
+            var clues = Puzzle07er.Parse(p.Input);
+            var result = Puzzle07er.Part2(clues);
             Map = BuildMap(clues);
             BuriedAt = result.Answer;
             SharedLabels = result.SharedLabels;

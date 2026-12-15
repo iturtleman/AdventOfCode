@@ -61,7 +61,7 @@
     /// </summary>
     private record GridView
     {
-        public required Puzzle6Part2Result Result { get; init; }
+        public required Puzzle06Part2Result Result { get; init; }
 
         public required GridAnchors Anchors { get; init; }
 
@@ -95,7 +95,7 @@
     {
         if (p.Input is not null)
         {
-            var result = Puzzle6er.Part1(Puzzle6er.Parse(p.Input));
+            var result = Puzzle06er.Part1(Puzzle06er.Parse(p.Input));
             p.DebugInfo1 = result;
             p.Result1 = result.Answer;
             yield return p.Result1Str = $"{result.Answer}";
@@ -107,10 +107,10 @@
         if (p.Input is not null)
         {
             var anchors = p.InputFile?.Contains("Example") == true
-                ? Puzzle6er.ExampleAnchors
-                : Puzzle6er.Anchors;
-            var connections = Puzzle6er.Parse(p.Input);
-            var result = Puzzle6er.Part2(connections, anchors);
+                ? Puzzle06er.ExampleAnchors
+                : Puzzle06er.Anchors;
+            var connections = Puzzle06er.Parse(p.Input);
+            var result = Puzzle06er.Part2(connections, anchors);
             Grid = new GridView
             {
                 Result = result,

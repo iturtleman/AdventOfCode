@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
-public static class Puzzle3er
+public static class Puzzle03er
 {
     public const char Corner = '#';
 
@@ -26,7 +26,7 @@ public static class Puzzle3er
     /// <summary>
     /// Count the squares: rectangles with '#' corners whose sides are equal.
     /// </summary>
-    public static Puzzle3Result Part1(Grid<char> grid)
+    public static Puzzle03Result Part1(Grid<char> grid)
     {
         var squares = FindRectangles(grid).Where(r => r.IsSquare).ToList();
         return new(squares.Count, squares, grid.ToString());
@@ -35,7 +35,7 @@ public static class Puzzle3er
     /// <summary>
     /// Count the squares at any rotation whose four corners are '#'.
     /// </summary>
-    public static Puzzle3Result Part2(Grid<char> grid)
+    public static Puzzle03Result Part2(Grid<char> grid)
     {
         var squares = FindSquares(grid).ToList();
         return new(squares.Count, squares, grid.ToString());
@@ -109,7 +109,7 @@ public static class Puzzle3er
 /// <param name="Answer">number of squares found</param>
 /// <param name="Squares">each square found (part 1: upright <see cref="Rectangle{T}"/>s that are square; part 2: <see cref="Square{T}"/>s at any rotation)</param>
 /// <param name="Grid">the input grid</param>
-public record Puzzle3Result(int Answer, IReadOnlyList<Rectangle<int>> Squares, string Grid)
+public record Puzzle03Result(int Answer, IReadOnlyList<Rectangle<int>> Squares, string Grid)
 {
     public override string ToString()
     {

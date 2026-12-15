@@ -9,15 +9,15 @@ using System.Numerics;
 /// Part 2: give every damaged trace a shape so that all the traces on the board form one single circuit.
 /// <para>
 /// Each tile that isn't an obstruction holds a set of candidate shapes, as a bitmask over <see cref="Shapes"/>.
-/// <see cref="Propagate"/> does what <see cref="Puzzle9er.Repair"/> does (drop any shape a neighbour can't agree
+/// <see cref="Propagate"/> does what <see cref="Puzzle09er.Repair"/> does (drop any shape a neighbour can't agree
 /// with), but only revisits tiles next to one that changed. When that settles, <see cref="Search"/> picks the
 /// undecided tile with the fewest candidates and tries each, rejecting a board that contradicts itself or closes a
 /// loop that leaves other traces out (<see cref="HasClosedSubCircuit"/>).
 /// </para>
 /// </summary>
-public static class Puzzle9Circuit
+public static class Puzzle09Circuit
 {
-    private static readonly char[] Shapes = [.. Puzzle9er.Connections.Keys];
+    private static readonly char[] Shapes = [.. Puzzle09er.Connections.Keys];
 
     private static readonly int AllShapes = (1 << Shapes.Length) - 1;
 
@@ -27,7 +27,7 @@ public static class Puzzle9Circuit
     private static readonly int[] ConnectingShapes = GridDirectionsExtensions.All
         .Select(direction => Enumerable
             .Range(0, Shapes.Length)
-            .Where(shape => Puzzle9er.Connections[Shapes[shape]].Contains(direction))
+            .Where(shape => Puzzle09er.Connections[Shapes[shape]].Contains(direction))
             .Sum(shape => 1 << shape))
         .ToArray();
 
@@ -39,9 +39,9 @@ public static class Puzzle9Circuit
         var layout = CircuitBoard.Of(board);
         var start = board.Values
             .OrderBy(tile => layout.Index(tile.Position))
-            .Select(tile => tile.Value == Puzzle9er.Obstruction
+            .Select(tile => tile.Value == Puzzle09er.Obstruction
                 ? 0
-                : tile.Value == Puzzle9er.Damaged
+                : tile.Value == Puzzle09er.Damaged
                     ? AllShapes
                     : 1 << Array.IndexOf(Shapes, tile.Value))
             .ToArray();
@@ -53,7 +53,7 @@ public static class Puzzle9Circuit
             : new Grid<char>(board.Select(tile => new GridData<char>
             {
                 Position = tile.Position,
-                Value = tile.Value == Puzzle9er.Obstruction
+                Value = tile.Value == Puzzle09er.Obstruction
                     ? tile.Value
                     : Shapes[BitOperations.TrailingZeroCount(solved[layout.Index(tile.Position)])],
             }));
@@ -145,6 +145,12 @@ public static class Puzzle9Circuit
         {
             var neighbour = layout.Neighbours[tile][(int)direction];
             var shapesTowardNeighbor = ConnectingShapes[(int)direction];
+            if (neighbour < 0)
+            {
+                // off the board or into an obstruction: there are no candidates to read, and nothing can connect
+                return mask & ~shapesTowardNeighbor;
+            }
+
             var shapesFromNeighborBack = ConnectingShapes[(int)direction.Opposite()];
             var canConnectBack = ((candidates[neighbour] & shapesFromNeighborBack) != 0 // neighbour can connect back / unknown that is possibly valid
                 ? shapesTowardNeighbor
@@ -152,10 +158,7 @@ public static class Puzzle9Circuit
             var neighborCannotNotConnect = ((candidates[neighbour] & ~shapesFromNeighborBack) != 0 // neighbour cannot connect back (is already known to be something that cannot)
                 ? ~shapesTowardNeighbor // negate
                 : 0);
-            var allowed = neighbour < 0 // off the board
-                ? ~shapesTowardNeighbor
-                : canConnectBack | neighborCannotNotConnect; // canConnect && !ConnectionDisallowed
-            return mask & allowed;
+            return mask & (canConnectBack | neighborCannotNotConnect); // canConnect && !ConnectionDisallowed
         });
     }
 
@@ -242,7 +245,7 @@ public static class Puzzle9Circuit
             var width = board.Cols;
             var blocked = board.Values
                 .OrderBy(tile => tile.Position.Y * width + tile.Position.X)
-                .Select(tile => tile.Value == Puzzle9er.Obstruction)
+                .Select(tile => tile.Value == Puzzle09er.Obstruction)
                 .ToArray();
 
             return new CircuitBoard

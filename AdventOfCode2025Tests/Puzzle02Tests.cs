@@ -9,7 +9,7 @@ using UI.Components.Layout;
 using UI.Components.Pages.Year2025;
 
 [TestClass]
-public class Puzzle2Tests
+public class Puzzle02Tests
 {
     [TestMethod]
     [DataRow("11-22", "11,22")]
