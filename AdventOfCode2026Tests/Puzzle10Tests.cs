@@ -42,6 +42,21 @@ public class Puzzle10Tests
         Assert.AreEqual(expected, Puzzle10er.MinimumInstructions(regions[region]));
     }
 
+    /// <summary>
+    /// The fewest broadcast instructions for each example region.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow(0, 21L)]
+    [DataRow(1, 16L)]
+    [DataRow(2, 34L)]
+    public async Task TestBroadcastInstructionsExample(int region, long expected)
+    {
+        var regions = Puzzle10er.Parse(await ReadInput("puzzle10_1Exampleinput"));
+
+        Assert.AreEqual(expected, Puzzle10er.BroadcastInstructions(regions[region]));
+    }
+
     [TestMethod]
     [Timeout(30 * 1000)]
     [DataRow("puzzle10_1Exampleinput", 48384L)]
@@ -57,8 +72,8 @@ public class Puzzle10Tests
 
     [TestMethod]
     [Timeout(30 * 1000)]
-    //[DataRow("puzzle10_1Exampleinput", 0L)]
-    //[DataRow("puzzle10input", )]
+    [DataRow("puzzle10_1Exampleinput", 11424L)]
+    [DataRow("puzzle10input", 965580000L)]
     public async Task Part2(string input, long expected)
     {
         var p = new Puzzle { InputFile = input, Input = await ReadInput(input) };

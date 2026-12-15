@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Text;
 using System.Text.Json;
 
 public static class Puzzle10er
@@ -282,15 +283,106 @@ public static class Puzzle10er
     }
 
     /// <summary>
-    /// TODO: part 2 rules.
+    /// The product of every region's <see cref="BroadcastInstructions"/>.
     /// </summary>
     public static Puzzle10Result Part2(IReadOnlyList<Grid<char>> regions)
     {
+        var instructions = regions
+            .Select(BroadcastInstructions)
+            .ToList();
+
         return new Puzzle10Result
         {
-            Answer = 0,
-            Instructions = [],
+            Answer = instructions.Aggregate(1L, (product, count) => product * count),
+            Instructions = instructions,
         };
+    }
+
+    /// <summary>
+    /// The fewest broadcast instructions that leave every robot in the region on a shelter at the same moment. Each
+    /// instruction (up, down, left or right) moves every robot that can step that way; the rest stay put.
+    /// <para>
+    /// Every robot must be alone in its own connected area, so robots never block each other. Robots whose areas
+    /// look the same from where they start (<see cref="BroadcastRobot.Layout"/>) always move alike, so only one of
+    /// each is kept.
+    /// </para>
+    /// </summary>
+    public static long BroadcastInstructions(Grid<char> region)
+    {
+        var maze = ToMaze(region);
+        var robots = GetAreasViaFloodFill(maze)
+            .Where(area => area.Any(tile => tile.Value.Symbol == Robot))
+            .Select(area => BroadcastRobot.Of(maze, area))
+            .DistinctBy(robot => robot.Layout)
+            .ToList();
+
+        return SynchroniseInShelters(maze, robots);
+    }
+
+    /// <summary>
+    /// An A* search over where all <paramref name="robots"/> stand at once, one broadcast instruction per move.
+    /// <para>
+    /// The estimate is the furthest any one robot is from its shelter. Every robot needs at least that many
+    /// instructions, and one instruction moves each robot at most one step, so the estimate changes by at most 1 and
+    /// the first goal taken off the queue is the cheapest.
+    /// </para>
+    /// </summary>
+    private static long SynchroniseInShelters(Grid<int, MazeTile> maze, IReadOnlyList<BroadcastRobot> robots)
+    {
+        var start = new RobotPositions
+        {
+            Positions = [.. robots
+                .Select(robot => robot.Start)],
+        };
+        var startEstimate = EstimateFurthestFromShelter(start, robots);
+        var best = new Dictionary<RobotPositions, int> { [start] = 0 };
+        var queue = new PriorityQueue<(RobotPositions State, int Moves), (int Total, int Estimate)>();
+        queue.Enqueue((start, 0), (startEstimate, startEstimate));
+
+        while (queue.TryDequeue(out var current, out var priority))
+        {
+            if (current.Moves > best[current.State])
+            {
+                continue;
+            }
+
+            if (priority.Estimate == 0)
+            {
+                return current.Moves;
+            }
+
+            foreach (var direction in GridDirectionsExtensions.All)
+            {
+                var state = new RobotPositions
+                {
+                    Positions = [.. current.State.Positions
+                        .Select(position => maze[position].Value.ValidPaths.Contains(direction)
+                            ? position + direction.ToPosition()
+                            : position)],
+                };
+                var moves = current.Moves + 1;
+                if (best.TryGetValue(state, out var known) && known <= moves)
+                {
+                    continue;
+                }
+
+                best[state] = moves;
+                var estimate = EstimateFurthestFromShelter(state, robots);
+                queue.Enqueue((state, moves), (moves + estimate, estimate));
+            }
+        }
+
+        throw new InvalidOperationException("No instructions put every robot on a shelter at once.");
+    }
+
+    /// <summary>
+    /// The most steps any robot in <paramref name="state"/> still is from a shelter. 0 exactly when all are on one.
+    /// </summary>
+    private static int EstimateFurthestFromShelter(RobotPositions state, IReadOnlyList<BroadcastRobot> robots)
+    {
+        return state.Positions
+            .Select((position, robot) => robots[robot].Distances[position])
+            .Max();
     }
 }
 
@@ -325,6 +417,121 @@ internal sealed record MazeTile
     /// The directions whose neighbour is on the region and not a crystal. Empty on a crystal.
     /// </summary>
     public required IReadOnlyList<GridDirections> ValidPaths { get; init; }
+}
+
+/// <summary>
+/// One robot in broadcast mode, alone in its connected area.
+/// </summary>
+internal sealed record BroadcastRobot
+{
+    public required Position<int> Start { get; init; }
+
+    /// <summary>
+    /// Steps from every tile of the robot's area to the nearest shelter in it.
+    /// </summary>
+    public required IReadOnlyDictionary<Position<int>, int> Distances { get; init; }
+
+    /// <summary>
+    /// The area as seen from <see cref="Start"/>: tiles numbered in the order a breadth-first walk from the start
+    /// reaches them (directions in <see cref="GridDirectionsExtensions.All"/> order), each written as whether it's a
+    /// shelter and where each direction leads. Two robots with the same layout move alike under any instructions.
+    /// </summary>
+    public required string Layout { get; init; }
+
+    public static BroadcastRobot Of(Grid<int, MazeTile> maze, IReadOnlyList<GridData<int, MazeTile>> area)
+    {
+        var robots = area
+            .Where(tile => tile.Value.Symbol == Puzzle10er.Robot)
+            .ToList();
+        var shelters = area
+            .Where(tile => tile.Value.Symbol == Puzzle10er.Shelter)
+            .ToList();
+        if (robots.Count > 1 || shelters.Count == 0)
+        {
+            throw new InvalidOperationException(
+                $"Broadcast mode expects each robot alone in an area with a shelter; found {robots.Count} robots and {shelters.Count} shelters.");
+        }
+
+        return new BroadcastRobot
+        {
+            Start = robots[0].Position,
+            Distances = NearestShelter(maze, shelters),
+            Layout = LayoutFrom(maze, robots[0].Position),
+        };
+    }
+
+    /// <summary>
+    /// Steps from every tile reachable from <paramref name="shelters"/> to the nearest of them.
+    /// </summary>
+    private static IReadOnlyDictionary<Position<int>, int> NearestShelter(
+        Grid<int, MazeTile> maze,
+        IReadOnlyList<GridData<int, MazeTile>> shelters)
+    {
+        var distances = shelters.ToDictionary(shelter => shelter.Position, _ => 0);
+        var queue = new Queue<Position<int>>(shelters
+            .Select(shelter => shelter.Position));
+        while (queue.TryDequeue(out var position))
+        {
+            foreach (var next in maze[position].Value.ValidPaths
+                .Select(direction => position + direction.ToPosition())
+                .Where(next => !distances.ContainsKey(next)))
+            {
+                distances[next] = distances[position] + 1;
+                queue.Enqueue(next);
+            }
+        }
+
+        return distances;
+    }
+
+    private static string LayoutFrom(Grid<int, MazeTile> maze, Position<int> start)
+    {
+        var order = new Dictionary<Position<int>, int> { [start] = 0 };
+        var queue = new Queue<Position<int>>([start]);
+        var layout = new StringBuilder();
+        while (queue.TryDequeue(out var position))
+        {
+            var tile = maze[position].Value;
+            layout.Append(tile.Symbol == Puzzle10er.Shelter
+                ? 'S'
+                : '.');
+            foreach (var direction in GridDirectionsExtensions.All)
+            {
+                if (tile.ValidPaths.Contains(direction))
+                {
+                    var next = position + direction.ToPosition();
+                    if (order.TryAdd(next, order.Count))
+                    {
+                        queue.Enqueue(next);
+                    }
+
+                    layout.Append(order[next]).Append(',');
+                }
+                else
+                {
+                    layout.Append("-,");
+                }
+            }
+        }
+
+        return layout.ToString();
+    }
+}
+
+/// <summary>
+/// Where each robot stands, in a fixed robot order. Equal when every position is.
+/// </summary>
+internal sealed record RobotPositions
+{
+    public required IReadOnlyList<Position<int>> Positions { get; init; }
+
+    public bool Equals(RobotPositions? other) => other is not null && Positions.SequenceEqual(other.Positions);
+
+    public override int GetHashCode()
+    {
+        return Positions
+            .Aggregate(0, (hash, position) => HashCode.Combine(hash, position));
+    }
 }
 
 /// <summary>
