@@ -1,0 +1,35 @@
+@page "/2026/puzzle-8"
+@using AdventOfCode2026.Puzzle8
+@using UI.Components.Layout
+
+<Puzzle Year="2026" Title="Puzzle 8"
+        InputFilePattern="puzzle08"
+        OnClickcPart1="OnClickPart1"
+        OnClickcPart2="OnClickPart2" />
+
+@code
+{
+    public IEnumerable<string> OnClickPart1(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var input = Puzzle8er.Parse(p.Input);
+            var result = Puzzle8er.Part1(input.Seed, input.StartPos, input.PasswordLength);
+            p.DebugInfo1 = result;
+            p.Result1 = result.Answer;
+            yield return p.Result1Str = $"{result.Answer}";
+        }
+    }
+
+    public IEnumerable<string> OnClickPart2(Puzzle p)
+    {
+        if (p.Input is not null)
+        {
+            var input = Puzzle8er.Parse(p.Input);
+            var result = Puzzle8er.Part2(input.Seed, input.StartPos, input.PasswordLength);
+            p.DebugInfo2 = result;
+            p.Result2 = result.Answer;
+            yield return p.Result2Str = $"{result.Answer}";
+        }
+    }
+}
