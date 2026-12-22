@@ -93,3 +93,10 @@ h1:focus {
     max-width: 80vw;
     overflow: auto;
 }
+
+/* svgZoom.js: wheel to zoom, drag to pan, double-click to reset. */
+svg[data-zoomable] {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}

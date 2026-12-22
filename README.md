@@ -85,6 +85,8 @@ Below, `Y` is the year, `D` the day and `NN` the day zero-padded (day 3 → `03`
    }
    ```
 
+   When you first set up a day, leave the real-input row commented out with an empty value, `//[DataRow("puzzle{NN}input", )]`, and fill it in once your answer is accepted.
+
    `ReadInput` reads the embedded file with `GetType().Assembly.GetStream($"{input}.txt")`. See [`AdventOfCode2026Tests/Puzzle2Tests.cs`](AdventOfCode2026Tests/Puzzle2Tests.cs).
 
 ### `Puzzle` component options
