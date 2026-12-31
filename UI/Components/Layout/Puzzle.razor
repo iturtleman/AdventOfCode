@@ -216,10 +216,19 @@
     {
         return CalculateResult(true);
     }
-    public Task CalculateResultNoDebug()
+    public async Task CalculateResultNoDebug()
     {
-        this.DelayTime = TimeSpan.Zero;
-        return CalculateResult(false);
+        var delayTime = DelayTime;
+        DelayTime = TimeSpan.Zero;
+        try
+        {
+            await CalculateResult(false);
+        }
+        finally
+        {
+            // A later debug run still needs its delay, or its steps never reach the browser.
+            DelayTime = delayTime;
+        }
     }
     protected override async Task OnInitializedAsync()
     {

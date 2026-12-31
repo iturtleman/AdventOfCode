@@ -35,11 +35,10 @@ public static class Puzzle10er
     /// </summary>
     public static IReadOnlyList<Grid<char>> Parse(string input)
     {
-        return input
+        return [.. input
             .ReplaceLineEndings("\n")
             .Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(ParseRegion)
-            .ToList();
+            .Select(ParseRegion)];
     }
 
     private static Grid<char> ParseRegion(string region)
@@ -64,11 +63,12 @@ public static class Puzzle10er
     {
         var maze = ToMaze(region);
         return GetAreasViaFloodFill(maze)
-            .Sum(area => MinimumInstructions(maze, area));
+            .Sum(area => SearchArea(maze, area).LastOrDefault()?.Moves ?? 0);
     }
 
     /// <summary>
-    /// The fewest moves for the robots in one connected <paramref name="area"/>: an A* search over where all of them
+    /// Every state taken off the queue while finding the fewest moves for the robots in one connected
+    /// <paramref name="area"/>; the last is the answer (none if the area has no robots). An A* search over where all of them
     /// stand at once (<see cref="RobotManager"/>), one robot step per move.
     /// <para>
     /// The estimate is the cheapest way to send each robot to a different shelter if they could pass through each
@@ -78,7 +78,7 @@ public static class Puzzle10er
     /// </summary>
     /// <param name="maze">The maze with <see cref="MazeTile"/>s, so each tile knows which ways a robot can step.</param>
     /// <param name="area">The tiles of one connected area robots can walk around.</param>
-    private static long MinimumInstructions(Grid<int, MazeTile> maze, IReadOnlyList<GridData<int, MazeTile>> area)
+    internal static IEnumerable<SearchStep> SearchArea(Grid<int, MazeTile> maze, IReadOnlyList<GridData<int, MazeTile>> area)
     {
         var robots = area
             .Where(tile => tile.Value.Symbol == Robot)
@@ -88,7 +88,7 @@ public static class Puzzle10er
             .ToList();
         if (robots.Count == 0)
         {
-            return 0;
+            yield break;
         }
 
         if (robots.Count > shelters.Count)
@@ -113,9 +113,18 @@ public static class Puzzle10er
                 continue;
             }
 
+            yield return new SearchStep
+            {
+                Positions = current.State.Positions,
+                Moves = current.Moves,
+                Estimate = priority.Estimate,
+                Seen = best.Count,
+                Queued = queue.Count,
+            };
+
             if (priority.Estimate == 0)
             {
-                return current.Moves;
+                yield break;
             }
 
             foreach (var robot in current.State.Positions)
@@ -202,7 +211,7 @@ public static class Puzzle10er
     /// <summary>
     /// The tiles of each connected area robots can walk around.
     /// </summary>
-    private static IEnumerable<IReadOnlyList<GridData<int, MazeTile>>> GetAreasViaFloodFill(Grid<int, MazeTile> maze)
+    internal static IEnumerable<IReadOnlyList<GridData<int, MazeTile>>> GetAreasViaFloodFill(Grid<int, MazeTile> maze)
     {
         var seen = new HashSet<Position<int>>();
         foreach (var start in maze.Values
@@ -234,7 +243,7 @@ public static class Puzzle10er
     /// <summary>
     /// <paramref name="region"/> with every tile a <see cref="MazeTile"/>, so it knows which ways a robot can step.
     /// </summary>
-    private static Grid<int, MazeTile> ToMaze(Grid<char> region)
+    internal static Grid<int, MazeTile> ToMaze(Grid<char> region)
     {
         return new Grid<int, MazeTile>(region.Select(tile => new GridData<int, MazeTile>
         {
@@ -310,24 +319,35 @@ public static class Puzzle10er
     public static long BroadcastInstructions(Grid<char> region)
     {
         var maze = ToMaze(region);
-        var robots = GetAreasViaFloodFill(maze)
-            .Where(area => area.Any(tile => tile.Value.Symbol == Robot))
-            .Select(area => BroadcastRobot.Of(maze, area))
+        var robots = BroadcastRobots(maze)
             .DistinctBy(robot => robot.Layout)
             .ToList();
 
-        return SynchroniseInShelters(maze, robots);
+        return SearchBroadcast(maze, robots)
+            .Last()
+            .Moves;
     }
 
     /// <summary>
-    /// An A* search over where all <paramref name="robots"/> stand at once, one broadcast instruction per move.
+    /// Every robot in the maze with its own area, including ones that share a <see cref="BroadcastRobot.Layout"/>.
+    /// </summary>
+    internal static IReadOnlyList<BroadcastRobot> BroadcastRobots(Grid<int, MazeTile> maze)
+    {
+        return [.. GetAreasViaFloodFill(maze)
+            .Where(area => area.Any(tile => tile.Value.Symbol == Robot))
+            .Select(area => BroadcastRobot.Of(maze, area))];
+    }
+
+    /// <summary>
+    /// Every state taken off the queue while finding the fewest broadcast instructions; the last is the answer. An A*
+    /// search over where all <paramref name="robots"/> stand at once, one broadcast instruction per move.
     /// <para>
     /// The estimate is the furthest any one robot is from its shelter. Every robot needs at least that many
     /// instructions, and one instruction moves each robot at most one step, so the estimate changes by at most 1 and
     /// the first goal taken off the queue is the cheapest.
     /// </para>
     /// </summary>
-    private static long SynchroniseInShelters(Grid<int, MazeTile> maze, IReadOnlyList<BroadcastRobot> robots)
+    internal static IEnumerable<SearchStep> SearchBroadcast(Grid<int, MazeTile> maze, IReadOnlyList<BroadcastRobot> robots)
     {
         var start = new RobotPositions
         {
@@ -346,9 +366,18 @@ public static class Puzzle10er
                 continue;
             }
 
+            yield return new SearchStep
+            {
+                Positions = current.State.Positions,
+                Moves = current.Moves,
+                Estimate = priority.Estimate,
+                Seen = best.Count,
+                Queued = queue.Count,
+            };
+
             if (priority.Estimate == 0)
             {
-                return current.Moves;
+                yield break;
             }
 
             foreach (var direction in GridDirectionsExtensions.All)
@@ -420,6 +449,37 @@ internal sealed record MazeTile
 }
 
 /// <summary>
+/// One state taken off a search's queue.
+/// </summary>
+internal sealed record SearchStep
+{
+    /// <summary>
+    /// Where each robot in the search stands.
+    /// </summary>
+    public required IReadOnlyList<Position<int>> Positions { get; init; }
+
+    /// <summary>
+    /// Instructions used to reach this state.
+    /// </summary>
+    public required int Moves { get; init; }
+
+    /// <summary>
+    /// The fewest instructions that could still be needed. 0 when every robot is on a shelter.
+    /// </summary>
+    public required int Estimate { get; init; }
+
+    /// <summary>
+    /// Different states reached so far.
+    /// </summary>
+    public required int Seen { get; init; }
+
+    /// <summary>
+    /// States still waiting in the queue.
+    /// </summary>
+    public required int Queued { get; init; }
+}
+
+/// <summary>
 /// One robot in broadcast mode, alone in its connected area.
 /// </summary>
 internal sealed record BroadcastRobot
@@ -463,7 +523,7 @@ internal sealed record BroadcastRobot
     /// <summary>
     /// Steps from every tile reachable from <paramref name="shelters"/> to the nearest of them.
     /// </summary>
-    private static IReadOnlyDictionary<Position<int>, int> NearestShelter(
+    internal static IReadOnlyDictionary<Position<int>, int> NearestShelter(
         Grid<int, MazeTile> maze,
         IReadOnlyList<GridData<int, MazeTile>> shelters)
     {

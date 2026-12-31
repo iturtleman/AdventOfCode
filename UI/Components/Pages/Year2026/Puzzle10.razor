@@ -5,29 +5,63 @@
 <Puzzle Year="2026" Title="Puzzle 10"
         InputFilePattern="puzzle10"
         OnClickcPart1="OnClickPart1"
-        OnClickcPart2="OnClickPart2" />
+        OnClickcPart2="OnClickPart2"
+        DelayTime="@TimeSpan.FromSeconds(.1)"
+        MaxRunTime="@TimeSpan.FromMinutes(10)"
+        StepsToRunAtATime="1" />
 
 @code
 {
-    public IEnumerable<string> OnClickPart1(Puzzle p)
+    /// <summary>
+    /// Debug frames shown per region; longer searches are sampled evenly down to this many.
+    /// </summary>
+    private const int FramesPerRegion = 40;
+
+    public IEnumerable<object> OnClickPart1(Puzzle p)
     {
         if (p.Input is not null)
         {
-            var result = Puzzle10er.Part1(Puzzle10er.Parse(p.Input));
+            var regions = Puzzle10er.Parse(p.Input);
+            if (p.DebugVisble)
+            {
+                // Clear the last run's answer so it isn't shown next to this run's frames.
+                p.Result1Str = null;
+                foreach (var frame in Puzzle10Debug.Part1Frames(regions, FramesPerRegion)
+                    .TakeWhile(_ => p.DebugVisble))
+                {
+                    yield return frame;
+                }
+            }
+
+            var result = Puzzle10er.Part1(regions);
             p.DebugInfo1 = result;
             p.Result1 = result.Answer;
-            yield return p.Result1Str = $"{result.Answer}";
+            p.Result1Str = $"{result.Answer}";
+            yield return result;
         }
     }
 
-    public IEnumerable<string> OnClickPart2(Puzzle p)
+    public IEnumerable<object> OnClickPart2(Puzzle p)
     {
         if (p.Input is not null)
         {
-            var result = Puzzle10er.Part2(Puzzle10er.Parse(p.Input));
+            var regions = Puzzle10er.Parse(p.Input);
+            if (p.DebugVisble)
+            {
+                // Clear the last run's answer so it isn't shown next to this run's frames.
+                p.Result2Str = null;
+                foreach (var frame in Puzzle10Debug.Part2Frames(regions, FramesPerRegion)
+                    .TakeWhile(_ => p.DebugVisble))
+                {
+                    yield return frame;
+                }
+            }
+
+            var result = Puzzle10er.Part2(regions);
             p.DebugInfo2 = result;
             p.Result2 = result.Answer;
-            yield return p.Result2Str = $"{result.Answer}";
+            p.Result2Str = $"{result.Answer}";
+            yield return result;
         }
     }
 }

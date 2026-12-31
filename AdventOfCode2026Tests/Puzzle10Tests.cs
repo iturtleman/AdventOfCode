@@ -83,6 +83,44 @@ public class Puzzle10Tests
         Assert.AreEqual(expected, p.Result2, p.DebugInfo2?.ToString());
     }
 
+    /// <summary>
+    /// With debug on, the page yields a frame per search step (sampled) and still ends on the same answer. The last
+    /// frame of each region has every robot on a shelter.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("puzzle10_1Exampleinput", 1, 48384L)]
+    [DataRow("puzzle10_1Exampleinput", 2, 11424L)]
+    [DataRow("puzzle10input", 1, 41269702656L)]
+    [DataRow("puzzle10input", 2, 965580000L)]
+    public async Task DebugFrames(string input, int part, long expected)
+    {
+        var p = new Puzzle { InputFile = input, Input = await ReadInput(input), DebugVisble = true };
+        var regions = Puzzle10er.Parse(p.Input);
+        var page = new Puzzle10();
+
+        var frames = (part == 1
+                ? page.OnClickPart1(p)
+                : page.OnClickPart2(p))
+            .OfType<Puzzle10Frame>()
+            .ToList();
+        var finals = frames
+            .GroupBy(frame => frame.Title)
+            .Select(region => region.Last())
+            .ToList();
+
+        Assert.AreEqual(expected, part == 1
+            ? p.Result1
+            : p.Result2);
+        Assert.AreEqual(regions.Count, finals.Count);
+        Assert.AreEqual(expected, finals.Aggregate(1L, (product, frame) => product * frame.Moves));
+        foreach (var (final, region) in finals.Zip(regions))
+        {
+            Assert.AreEqual(region.Count(tile => tile.Value.Value == Puzzle10er.Robot), final.Robots.Count);
+            Assert.IsTrue(final.Robots.All(robot => robot.ToShelter == 0), final.ToString());
+        }
+    }
+
     private async Task<string> ReadInput(string input)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");
