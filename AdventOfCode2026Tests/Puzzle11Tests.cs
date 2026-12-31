@@ -63,7 +63,7 @@ public class Puzzle11Tests
     [TestMethod]
     [Timeout(30 * 1000)]
     [DataRow("puzzle11_1Exampleinput", 3545L)]
-    //[DataRow("puzzle11input", )]
+    [DataRow("puzzle11input", 8705065L)]
     public async Task Part1(string input, long expected)
     {
         var p = new Puzzle { InputFile = input, Input = await ReadInput(input) };

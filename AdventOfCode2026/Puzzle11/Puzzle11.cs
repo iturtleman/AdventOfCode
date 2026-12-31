@@ -27,7 +27,7 @@ public static partial class Puzzle11er
 
     private static Puzzle11Instruction ParseInstruction(string line)
     {
-        var match = InstructionPattern().Match(line);
+        var match = InstructionPattern.Match(line);
         if (match.Success)
         {
             return new Puzzle11Instruction
@@ -55,8 +55,7 @@ public static partial class Puzzle11er
 
     private static long ParseNumber(Group group) => long.Parse(group.Value, CultureInfo.InvariantCulture);
 
-    [GeneratedRegex(@"^acc = (acc \+ (?<add>-?\d+)|(?<from>-?\d+) - acc)( if acc (?<comparison>[<>]) (?<limit>-?\d+))?$")]
-    private static partial Regex InstructionPattern();
+    private static Regex InstructionPattern = new(@"^acc = (acc \+ (?<add>-?\d+)|(?<from>-?\d+) - acc)( if acc (?<comparison>[<>]) (?<limit>-?\d+))?$", RegexOptions.Compiled, TimeSpan.FromSeconds(1));
 
     /// <summary>
     /// The location ID the program reports for item <see cref="PiItemNumber"/>.

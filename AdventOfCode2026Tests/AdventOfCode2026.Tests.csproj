@@ -36,6 +36,9 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Remove="..\AdventOfCode2026\Data\puzzle11_2Exampleinput.txt" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="AdventOfCode.TestHelpers" />
   </ItemGroup>
 </Project>
