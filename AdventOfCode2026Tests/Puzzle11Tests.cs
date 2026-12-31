@@ -108,6 +108,47 @@ public class Puzzle11Tests
         Assert.AreEqual(expected, p.Result2, p.DebugInfo2?.ToString());
     }
 
+    /// <summary>
+    /// With debug on, part 1 yields a frame per instruction and the last one ends on the answer.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("puzzle11_1Exampleinput", 3545L)]
+    [DataRow("puzzle11input", 8705065L)]
+    public async Task DebugFramesPart1(string input, long expected)
+    {
+        var p = new Puzzle { InputFile = input, Input = await ReadInput(input), DebugVisble = true };
+
+        var frames = new Puzzle11().OnClickPart1(p)
+            .OfType<Puzzle11AccumulatorFrame>()
+            .ToList();
+
+        Assert.AreEqual(expected, p.Result1);
+        Assert.AreEqual(Puzzle11er.Parse(p.Input).Count, frames.Count);
+        Assert.AreEqual(expected, frames[^1].Steps[^1].After, frames[^1].ToString());
+    }
+
+    /// <summary>
+    /// With debug on, part 2 yields a frame per instruction, each can be drawn, and the last one gives the answer.
+    /// </summary>
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("puzzle11_1Exampleinput", 40L)]
+    [DataRow("puzzle11input", 232182170296546L)]
+    public async Task DebugFramesPart2(string input, long expected)
+    {
+        var p = new Puzzle { InputFile = input, Input = await ReadInput(input), DebugVisble = true };
+
+        var frames = new Puzzle11().OnClickPart2(p)
+            .OfType<Puzzle11SpanFrame>()
+            .ToList();
+
+        Assert.AreEqual(expected, p.Result2);
+        Assert.AreEqual(Puzzle11er.Parse(p.Input).Count, frames.Count);
+        Assert.IsTrue(frames.All(frame => frame.ToString().Length > 0));
+        Assert.AreEqual(expected, Puzzle11er.CountLocations(frames[^1].After, Puzzle11er.PiItemNumber));
+    }
+
     private async Task<string> ReadInput(string input)
     {
         using var stream = GetType().Assembly.GetStream($"{input}.txt");

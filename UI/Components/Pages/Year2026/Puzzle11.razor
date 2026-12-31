@@ -5,29 +5,58 @@
 <Puzzle Year="2026" Title="Puzzle 11"
         InputFilePattern="puzzle11"
         OnClickcPart1="OnClickPart1"
-        OnClickcPart2="OnClickPart2" />
+        OnClickcPart2="OnClickPart2"
+        DelayTime="@TimeSpan.FromSeconds(.2)"
+        MaxRunTime="@TimeSpan.FromMinutes(10)"
+        StepsToRunAtATime="1" />
 
 @code
 {
-    public IEnumerable<string> OnClickPart1(Puzzle p)
+    public IEnumerable<object> OnClickPart1(Puzzle p)
     {
         if (p.Input is not null)
         {
-            var result = Puzzle11er.Part1(Puzzle11er.Parse(p.Input));
+            var program = Puzzle11er.Parse(p.Input);
+            if (p.DebugVisble)
+            {
+                // Clear the last run's answer so it isn't shown next to this run's frames.
+                p.Result1Str = null;
+                foreach (var frame in Puzzle11Debug.Part1Frames(program)
+                    .TakeWhile(_ => p.DebugVisble))
+                {
+                    yield return frame;
+                }
+            }
+
+            var result = Puzzle11er.Part1(program);
             p.DebugInfo1 = result;
             p.Result1 = result.Answer;
-            yield return p.Result1Str = $"{result.Answer}";
+            p.Result1Str = $"{result.Answer}";
+            yield return result;
         }
     }
 
-    public IEnumerable<string> OnClickPart2(Puzzle p)
+    public IEnumerable<object> OnClickPart2(Puzzle p)
     {
         if (p.Input is not null)
         {
-            var result = Puzzle11er.Part2(Puzzle11er.Parse(p.Input));
+            var program = Puzzle11er.Parse(p.Input);
+            if (p.DebugVisble)
+            {
+                // Clear the last run's answer so it isn't shown next to this run's frames.
+                p.Result2Str = null;
+                foreach (var frame in Puzzle11Debug.Part2Frames(program)
+                    .TakeWhile(_ => p.DebugVisble))
+                {
+                    yield return frame;
+                }
+            }
+
+            var result = Puzzle11er.Part2(program);
             p.DebugInfo2 = result;
             p.Result2 = result.Answer;
-            yield return p.Result2Str = $"{result.Answer}";
+            p.Result2Str = $"{result.Answer}";
+            yield return result;
         }
     }
 }

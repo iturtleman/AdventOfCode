@@ -106,7 +106,7 @@ public static partial class Puzzle11er
     /// <summary>
     /// Whether an instruction with <paramref name="condition"/> runs. One without a condition always does.
     /// </summary>
-    private static bool IsMet(Puzzle11Condition? condition, long accumulator)
+    internal static bool IsMet(Puzzle11Condition? condition, long accumulator)
     {
         return condition switch
         {
@@ -154,12 +154,22 @@ public static partial class Puzzle11er
     /// </summary>
     public static IReadOnlyList<Puzzle11Span> RunAllLocations(IReadOnlyList<Puzzle11Instruction> program, long itemNumber)
     {
+        return program
+            .Aggregate(EveryLocation(program, itemNumber), (spans, instruction) => Execute(instruction, spans));
+    }
+
+    /// <summary>
+    /// The spans before the program runs: every location ID that could end on <paramref name="itemNumber"/>, once each.
+    /// </summary>
+    internal static IReadOnlyList<Puzzle11Span> EveryLocation(IReadOnlyList<Puzzle11Instruction> program, long itemNumber)
+    {
         // it can only be the target + largest operand in input away from 0
         var furthest = Math.Abs(itemNumber) + program
             .Sum(instruction => Math.Abs(instruction.Operand));
 
         // run on the now limited range rather than +-INF (could be near in worst case but w/e, it's less)
-        var everyLocation = (IReadOnlyList<Puzzle11Span>)[
+        return
+        [
             new Puzzle11Span
             {
                 From = -furthest,
@@ -167,17 +177,22 @@ public static partial class Puzzle11er
                 Locations = 1,
             },
         ];
+    }
 
-        return program
-            .Aggregate(everyLocation, (spans, instruction) => Combine(spans
-                .SelectMany(span => Execute(instruction, span))));
+    /// <summary>
+    /// All the <paramref name="spans"/> after <paramref name="instruction"/>, without overlaps.
+    /// </summary>
+    internal static IReadOnlyList<Puzzle11Span> Execute(Puzzle11Instruction instruction, IReadOnlyList<Puzzle11Span> spans)
+    {
+        return Combine(spans
+            .SelectMany(span => Execute(instruction, span)));
     }
 
     /// <summary>
     /// <paramref name="span"/> after <paramref name="instruction"/>: the part that meets the condition, changed, and the
     /// part that doesn't, as it was.
     /// </summary>
-    private static IEnumerable<Puzzle11Span> Execute(Puzzle11Instruction instruction, Puzzle11Span span)
+    internal static IEnumerable<Puzzle11Span> Execute(Puzzle11Instruction instruction, Puzzle11Span span)
     {
         var (met, unmet) = Split(instruction.Condition, span);
         var always = instruction with { Condition = null };
@@ -201,15 +216,17 @@ public static partial class Puzzle11er
     /// The parts of <paramref name="span"/> that do and don't meet <paramref name="condition"/>. An empty part has
     /// <see cref="Puzzle11Span.From"/> after <see cref="Puzzle11Span.To"/>.
     /// </summary>
-    private static (Puzzle11Span Met, Puzzle11Span Unmet) Split(Puzzle11Condition? condition, Puzzle11Span span)
+    internal static (Puzzle11Span Met, Puzzle11Span Unmet) Split(Puzzle11Condition? condition, Puzzle11Span span)
     {
         return condition switch
         {
             null => (span, span with { From = span.To + 1 }),
             { Comparison: Puzzle11Comparison.LessThan } => (
+                // convert to inclusive since instructions are < but we do <= in our edge
                 span with { To = Math.Min(span.To, condition.Limit - 1) },
                 span with { From = Math.Max(span.From, condition.Limit) }),
             { Comparison: Puzzle11Comparison.GreaterThan } => (
+                // convert to inclusive since instructions are > but we do >= in our edge
                 span with { From = Math.Max(span.From, condition.Limit + 1) },
                 span with { To = Math.Min(span.To, condition.Limit) }),
             _ => throw new ArgumentOutOfRangeException(nameof(condition), condition.Comparison, null),
