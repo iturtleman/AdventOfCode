@@ -36,8 +36,7 @@ public static class Puzzle10er
     public static IReadOnlyList<Grid<char>> Parse(string input)
     {
         return [.. input
-            .ReplaceLineEndings("\n")
-            .Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Split("\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(ParseRegion)];
     }
 
