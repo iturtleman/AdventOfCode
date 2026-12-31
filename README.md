@@ -24,7 +24,7 @@ Every year uses the shared `Helpers` project. Add new shared helpers there rathe
 
 ### How the pieces find each other
 
-- **Inputs** are embedded resources. Each year project has `<EmbeddedResource Include="Data/**/*" />`; each test project embeds the same files with `<EmbeddedResource Include="../AdventOfCode{YYYY}/Data/**/*" />`. The UI loads them from the `AdventOfCode{YYYY}` assembly and fills the input dropdown with every resource whose name starts with the page's `InputFilePattern` (e.g. `puzzle02`).
+- **Inputs** are embedded resources. Each year project has `<EmbeddedResource Include="Data/**/*" />`, named `AdventOfCode{YYYY}/Data/…` so the dropdown shows the year; each test project embeds the same files with `<EmbeddedResource Include="../AdventOfCode{YYYY}/Data/**/*" />`. The UI loads them from the `AdventOfCode{YYYY}` assembly and fills the input dropdown with every resource whose name starts with the page's `InputFilePattern` (e.g. `puzzle02`).
 - **Year projects** are picked up by the UI automatically: `UI.csproj` references every `../**/*.csproj` except `UI`, `*Tests` and `TestHelpers`.
 - **The nav menu** is built by `UI/PuzzleCatalog.cs` from three conventions — all three are required for a page to appear:
   - the page's namespace ends in `.Year{YYYY}` (it comes from the folder `Pages/Year{YYYY}/`),
