@@ -37,7 +37,7 @@ public static partial class Puzzle11er
                     : Puzzle11Operation.SubtractFrom,
                 Operand = match.Groups["add"].Success
                     ? ParseNumber(match.Groups["add"])
-                    : ParseNumber(match.Groups["from"]),
+                    : ParseNumber(match.Groups["subtract"]),
                 Condition = match.Groups["limit"].Success
                     ? new Puzzle11Condition
                     {
@@ -55,7 +55,7 @@ public static partial class Puzzle11er
 
     private static long ParseNumber(Group group) => long.Parse(group.Value, CultureInfo.InvariantCulture);
 
-    private static Regex InstructionPattern = new(@"^acc = (acc \+ (?<add>-?\d+)|(?<from>-?\d+) - acc)( if acc (?<comparison>[<>]) (?<limit>-?\d+))?$", RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+    private static Regex InstructionPattern = new(@"^acc = (acc \+ (?<add>-?\d+)|(?<subtract>-?\d+) - acc)( if acc (?<comparison>[<>]) (?<limit>-?\d+))?$", RegexOptions.Compiled, TimeSpan.FromSeconds(1));
 
     /// <summary>
     /// The location ID the program reports for item <see cref="PiItemNumber"/>.
@@ -72,7 +72,7 @@ public static partial class Puzzle11er
     }
 
     /// <summary>
-    /// The accumulator after each instruction, starting from <paramref name="itemNumber"/>. The last is the location ID.
+    /// The accumulator after each instruction, starting subtract <paramref name="itemNumber"/>. The last is the location ID.
     /// </summary>
     private static IReadOnlyList<long> Run(IReadOnlyList<Puzzle11Instruction> program, long itemNumber)
     {
@@ -118,16 +118,175 @@ public static partial class Puzzle11er
     }
 
     /// <summary>
-    /// TODO: part 2 rules.
+    /// How many location IDs the program turns into item <see cref="PiItemNumber"/>.
     /// </summary>
     public static Puzzle11Result Part2(IReadOnlyList<Puzzle11Instruction> program)
     {
+        var spans = RunAllLocations(program, PiItemNumber);
+
         return new Puzzle11Result
         {
-            Answer = 0,
+            Answer = CountLocations(spans, PiItemNumber),
             Accumulators = [],
+            Spans = spans,
         };
     }
+
+    /// <summary>
+    /// How many of the location IDs behind <paramref name="spans"/> ended on <paramref name="accumulator"/>.
+    /// </summary>
+    public static long CountLocations(IReadOnlyList<Puzzle11Span> spans, long accumulator)
+    {
+        return spans
+            .Where(span => span.From <= accumulator && accumulator <= span.To)
+            .Sum(span => span.Locations);
+    }
+
+    /// <summary>
+    /// Runs every location ID that could end on <paramref name="itemNumber"/> at once, and returns how many end on each
+    /// accumulator value.
+    /// <para>
+    /// An instruction brings the accumulator at most its operand's size closer to 0, so a location ID further from 0
+    /// than <paramref name="itemNumber"/> plus all the operands' sizes can't end on it. An instruction only cuts at its
+    /// limit and shifts or flips the part it applies to, so the number of spans grows by a few per instruction, however
+    /// many location IDs there are.
+    /// </para>
+    /// </summary>
+    public static IReadOnlyList<Puzzle11Span> RunAllLocations(IReadOnlyList<Puzzle11Instruction> program, long itemNumber)
+    {
+        // it can only be the target + largest operand in input away from 0
+        var furthest = Math.Abs(itemNumber) + program
+            .Sum(instruction => Math.Abs(instruction.Operand));
+
+        // run on the now limited range rather than +-INF (could be near in worst case but w/e, it's less)
+        var everyLocation = (IReadOnlyList<Puzzle11Span>)[
+            new Puzzle11Span
+            {
+                From = -furthest,
+                To = furthest,
+                Locations = 1,
+            },
+        ];
+
+        return program
+            .Aggregate(everyLocation, (spans, instruction) => Combine(spans
+                .SelectMany(span => Execute(instruction, span))));
+    }
+
+    /// <summary>
+    /// <paramref name="span"/> after <paramref name="instruction"/>: the part that meets the condition, changed, and the
+    /// part that doesn't, as it was.
+    /// </summary>
+    private static IEnumerable<Puzzle11Span> Execute(Puzzle11Instruction instruction, Puzzle11Span span)
+    {
+        var (met, unmet) = Split(instruction.Condition, span);
+        var always = instruction with { Condition = null };
+        var ends = new[] { Execute(always, met.From), Execute(always, met.To) };
+        var changed = met with
+        {
+            From = ends.Min(),
+            To = ends.Max(),
+        };
+
+        return new[]
+            {
+                (Before: met, After: changed),
+                (Before: unmet, After: unmet)
+            }
+            .Where(part => part.Before.From <= part.Before.To)
+            .Select(part => part.After);
+    }
+
+    /// <summary>
+    /// The parts of <paramref name="span"/> that do and don't meet <paramref name="condition"/>. An empty part has
+    /// <see cref="Puzzle11Span.From"/> after <see cref="Puzzle11Span.To"/>.
+    /// </summary>
+    private static (Puzzle11Span Met, Puzzle11Span Unmet) Split(Puzzle11Condition? condition, Puzzle11Span span)
+    {
+        return condition switch
+        {
+            null => (span, span with { From = span.To + 1 }),
+            { Comparison: Puzzle11Comparison.LessThan } => (
+                span with { To = Math.Min(span.To, condition.Limit - 1) },
+                span with { From = Math.Max(span.From, condition.Limit) }),
+            { Comparison: Puzzle11Comparison.GreaterThan } => (
+                span with { From = Math.Max(span.From, condition.Limit + 1) },
+                span with { To = Math.Min(span.To, condition.Limit) }),
+            _ => throw new ArgumentOutOfRangeException(nameof(condition), condition.Comparison, null),
+        };
+    }
+
+    /// <summary>
+    /// The same counts as <paramref name="spans"/>, without overlaps: where spans overlap, their locations are added.
+    /// </summary>
+    private static IReadOnlyList<Puzzle11Span> Combine(IEnumerable<Puzzle11Span> spans)
+    {
+        // How much the count changes at each accumulator value, going up.
+        // this skips anything that doesn't change the value
+        var changes = spans
+            .SelectMany(span => new[]
+            {
+                // the value of the span
+                (At: span.From, Change: span.Locations),
+                // the area that is removed from valid answers
+                (At: span.To + 1, Change: -span.Locations),
+            })
+            // match on start range to calculate the specific final number for overlapping ranges
+            .GroupBy(change => change.At, change => change.Change)
+            // apply total effect of the change
+            .Select(group => (At: group.Key, Change: group.Sum()))
+            // only keep the ones that do not cancel out at 0 to remove dupes / things filtered by operands
+            .Where(change => change.Change != 0)
+            // order by the start range to make an edge list
+            .OrderBy(change => change.At)
+            .ToList();
+
+        var combined = new List<Puzzle11Span>(changes.Count);
+        var locations = 0L;
+
+        // count actual changes and emit ranges rather than keeping track of each number since each number is an insane amount of memory
+        foreach (var (current, next) in changes.Zip(changes.Skip(1)))
+        {
+            locations += current.Change;
+
+            // skip negative range since you can't have anti-locations
+            if (locations > 0)
+            {
+                combined.Add(new Puzzle11Span
+                {
+                    // current range
+                    From = current.At,
+                    // remove the edge that is in the next applied rule
+                    To = next.At - 1,
+                    // the actual final location count within the range
+                    Locations = locations,
+                });
+            }
+        }
+
+        return combined;
+    }
+}
+
+/// <summary>
+/// A run of accumulator values that the same number of location IDs lead to.
+/// </summary>
+public sealed record Puzzle11Span
+{
+    /// <summary>
+    /// start of the span (inclusive)
+    /// </summary>
+    public required long From { get; init; }
+
+    /// <summary>
+    /// The last value in the span (inclusive).
+    /// </summary>
+    public required long To { get; init; }
+
+    /// <summary>
+    /// How many location IDs lead to each value in the span.
+    /// </summary>
+    public required long Locations { get; init; }
 }
 
 public enum Puzzle11Operation
@@ -182,9 +341,14 @@ public record Puzzle11Result
     public required long Answer { get; init; }
 
     /// <summary>
-    /// The accumulator after each instruction, in program order.
+    /// The accumulator after each instruction, in program order. Empty for part 2.
     /// </summary>
     public required IReadOnlyList<long> Accumulators { get; init; }
 
-    public override string ToString() => JsonSerializer.Serialize(new { Answer, Accumulators });
+    /// <summary>
+    /// Part 2's final accumulator values and how many location IDs lead to each. Empty for part 1.
+    /// </summary>
+    public IReadOnlyList<Puzzle11Span> Spans { get; init; } = [];
+
+    public override string ToString() => JsonSerializer.Serialize(new { Answer, Accumulators, Spans });
 }

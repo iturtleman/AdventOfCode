@@ -73,10 +73,32 @@ public class Puzzle11Tests
         Assert.AreEqual(expected, p.Result1, p.DebugInfo1?.ToString());
     }
 
+    /// <summary>
+    /// The counts for the example match running every location ID near it one at a time, for every item number from
+    /// -3000 to 3000.
+    /// </summary>
     [TestMethod]
     [Timeout(30 * 1000)]
-    //[DataRow("puzzle11_1Exampleinput", )]
-    //[DataRow("puzzle11input", )]
+    public async Task TestCountLocationsMatchesBruteForce()
+    {
+        var program = Puzzle11er.Parse(await ReadInput("puzzle11_1Exampleinput"));
+        var spans = Puzzle11er.RunAllLocations(program, 3000);
+        var expected = Enumerable.Range(-40000, 80001)
+            .Select(location => program
+                .Aggregate((long)location, (accumulator, instruction) => Puzzle11er.Execute(instruction, accumulator)))
+            .GroupBy(item => item)
+            .ToDictionary(group => group.Key, group => group.LongCount());
+
+        foreach (var item in Enumerable.Range(-3000, 6001))
+        {
+            Assert.AreEqual(expected.GetValueOrDefault(item), Puzzle11er.CountLocations(spans, item), $"item {item}");
+        }
+    }
+
+    [TestMethod]
+    [Timeout(30 * 1000)]
+    [DataRow("puzzle11_1Exampleinput", 40L)]
+    [DataRow("puzzle11input", 232182170296546L)]
     public async Task Part2(string input, long expected)
     {
         var p = new Puzzle { InputFile = input, Input = await ReadInput(input) };
