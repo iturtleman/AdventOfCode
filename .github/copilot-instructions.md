@@ -18,4 +18,5 @@ Follow 2026 Puzzle 2 as the reference for each file. Classes and records named a
 - Every year uses the shared `Helpers` project (`AdventOfCode.Helpers`); add helpers there instead of copying them into a year.
 - Match int/long types in `Assert.AreEqual`; use `Enum.Parse<T>(c.ToString())` not `(T)c`; use `MathExtensions.Mod` for wrap-around.
 - Keep `Result1Str`/`Result2Str` short; put detail in `DebugInfo1`/`DebugInfo2`.
+- Never add `Remove=` to a `.csproj`. If you find one that is not in the allow list in `AGENTS.md`, ask the user whether to remove or allow it.
 - If DLLs are locked by Visual Studio or the running UI, build/test with `-o <temp dir>`.

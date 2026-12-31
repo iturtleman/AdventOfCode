@@ -43,6 +43,12 @@ Copy `AdventOfCode2026.csproj` and `AdventOfCode2026.Tests.csproj` (+ `GlobalUsi
 - **Respect instructions not to run specific tests** (e.g. a slow puzzle). Add a test filter to dotnet test that skips the test in the next iteration. Notify the user and prompt to clear the filter for future runs every 3 times dotnet test is run or after 1 hr.
 - **Real-input expected values** in tests must be the user's accepted answers. If you only have a computed value, say so and ask the user to confirm it; never copy an example value as a placeholder.
 - **Don't change an answer's code path the user wrote** (e.g. which method a test calls) without being asked; fix the code underneath instead.
+- **Never add `Remove=` to a `.csproj`** (`<EmbeddedResource Remove=…>`, `<Compile Remove=…>`, …). It hides a file from one project while the file stays on disk and in others. Visual Studio adds these when a file is excluded from a project, so check with `grep -rnE "\bRemove\s*=" --include=*.csproj .` whenever you change a `.csproj`, add or remove project files, or are about to commit. If you find one that isn't in the allow list below, don't delete it or work around it: show the user the file and line, and ask whether to remove it or allow it. Add to the allow list only when the user says so.
+  - Allow list (file: exact item):
+    - `UI/UI.csproj`: `<ProjectReference Remove ="../**/UI.csproj" />`
+    - `UI/UI.csproj`: `<ProjectReference Remove ="../**/*Tests.csproj" />`
+    - `UI/UI.csproj`: `<ProjectReference Remove ="../**/TestHelpers.csproj" />`
+    - `UI/UI.csproj`: `<ProjectReference Remove ="../AIScratchpad/**/*.csproj" />`
 - **Commit only when asked.** Branches are per puzzle, e.g. `2025-puzzle10`.
 - Keep `Result*Str` short (sent to the browser each render); put bulk detail in `DebugInfo*`, and only produce expensive debug output when `p.DebugVisble` is true.
 
